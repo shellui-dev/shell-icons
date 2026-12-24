@@ -156,9 +156,11 @@ public class ControlTests
     public void EveryIcon_HasATypedControl()
     {
         var typed = typeof(IconView).Assembly.GetTypes()
-            .Where(t => t.Namespace == "ShellIcons.Maui.Icons" && t.BaseType == typeof(IconView)) // former names derive from the renamed icon
+            .Where(t => t.Namespace == "ShellIcons.Maui.Icons" && t.IsPublic)
             .ToList();
 
-        Assert.Equal(IconCatalog.Count, typed.Count);
+        // Former names included, all straight from IconView: a base type that changes with a rename breaks the API.
+        Assert.Equal(Enum.GetNames<IconName>().Where(n => n != "None").Order(), typed.Select(t => t.Name).Order());
+        Assert.All(typed, t => Assert.Equal(typeof(IconView), t.BaseType));
     }
 }

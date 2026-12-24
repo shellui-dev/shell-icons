@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 
 namespace ShellIcons;
@@ -7,7 +8,7 @@ internal static class IconFragment
 {
     /* All-default calls return a cached fragment (no allocation per render); otherwise only
        non-default arguments are passed as parameters. */
-    public static RenderFragment Create<T>(
+    public static RenderFragment Create<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(
         string size,
         double strokeWidth,
         bool absoluteStroke,
@@ -36,7 +37,7 @@ internal static class IconFragment
     }
 
     // Generic holder: a cache entry exists only for icons actually used, so the trimmer can drop the rest.
-    private static class Cache<T> where T : IconCore
+    private static class Cache<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T> where T : IconCore
     {
         public static readonly RenderFragment Default = builder =>
         {

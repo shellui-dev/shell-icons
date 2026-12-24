@@ -109,7 +109,7 @@ jobs:
           ContinuousIntegrationBuild: true
 
       - name: Test
-        run: dotnet test tests/ShellIcons.Maui.Tests --configuration Release --no-build --verbosity normal
+        run: dotnet test ShellIcons.Maui.slnx --configuration Release --no-build --verbosity normal
 
       - name: Smoke pack
         run: dotnet pack src/ShellIcons.Maui/ShellIcons.Maui.csproj --configuration Release --no-build --output nupkgs

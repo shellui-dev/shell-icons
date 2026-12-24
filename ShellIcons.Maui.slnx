@@ -6,5 +6,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ShellIcons.Maui.Tests/ShellIcons.Maui.Tests.csproj" />
+    <Project Path="tests/ShellIcons.Maui.XamlOnly.Tests/ShellIcons.Maui.XamlOnly.Tests.csproj" />
   </Folder>
 </Solution>

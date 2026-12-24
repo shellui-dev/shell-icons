@@ -7,35 +7,46 @@ namespace ShellIcons.Generator.Xaml;
 
 /* Emits the parts every XAML target shares: IconName, IconData, IconInfo/IconCatalog and the typed
    controls. Only the namespace differs, so MAUI and Avalonia get the same names and behavior.
-   Former names (aliases) come after the icons: enum members numbered past Count, and controls
-   deriving from the renamed icon's control. */
+   Lucide renames icons between versions, so a name must keep its public shape when it turns from an
+   icon into a former name: enum values come from the member's name, and every control derives
+   straight from IconView. */
 internal static class CatalogEmitter
 {
+    /* FNV-1a of the member name. Compilers copy enum values into the calling assembly, so numbering icons
+       in order would make a library built against one version show other icons with the next. Two names
+       with the same value fail the build (duplicate switch cases). */
+    internal static int StableValue(string name)
+    {
+        var hash = 2166136261u;
+        foreach (var c in name) hash = unchecked((hash ^ c) * 16777619u);
+        return (int)(hash & 0x7FFFFFFF);
+    }
+
     public static string Enum(string ns, XamlIcon[] icons, IReadOnlyList<IconAlias> aliases)
     {
         var sb = Header();
         sb.AppendLine($"namespace {ns};");
         sb.AppendLine();
         sb.AppendLine("/// <summary>Every icon in the ShellIcons catalog. PascalCase of the Lucide file name (<c>chevron-right</c> → <c>ChevronRight</c>).</summary>");
+        sb.AppendLine("/// <remarks>A name keeps its value in every version, also when Lucide renames the icon. The values have no order.</remarks>");
         sb.AppendLine("public enum IconName");
         sb.AppendLine("{");
         sb.AppendLine("    /// <summary>No icon. The <c>Icon</c> control renders nothing.</summary>");
         sb.AppendLine("    None = 0,");
-        for (var i = 0; i < icons.Length; i++)
+        foreach (var icon in icons)
         {
-            sb.AppendLine($"    /// <summary><c>{icons[i].Kebab}</c> ({icons[i].Pack}).</summary>");
-            sb.AppendLine($"    {icons[i].Pascal} = {i + 1},");
+            sb.AppendLine($"    /// <summary><c>{icon.Kebab}</c> ({icon.Pack}).</summary>");
+            sb.AppendLine($"    {icon.Pascal} = {StableValue(icon.Pascal)},");
         }
-        for (var i = 0; i < aliases.Count; i++)
+        foreach (var a in aliases)
         {
-            var a = aliases[i];
             sb.AppendLine($"    /// <summary>Former name of <see cref=\"{a.TargetPascal}\"/> (<c>{a.Kebab}</c> → <c>{a.TargetKebab}</c>).</summary>");
             if (a.Deprecated)
             {
                 sb.AppendLine($"    [global::System.Obsolete(\"{IconAliases.ObsoleteMessage(a, "IconName." + a.TargetPascal)}\")]");
                 sb.AppendLine("    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]");
             }
-            sb.AppendLine($"    {a.Pascal} = {icons.Length + i + 1},");
+            sb.AppendLine($"    {a.Pascal} = {StableValue(a.Pascal)},");
         }
         sb.AppendLine("}");
         return sb.ToString();
@@ -81,6 +92,10 @@ internal static class CatalogEmitter
         foreach (var a in aliases)
             cases.AppendLine($"        IconName.{a.Pascal} => Create(IconName.{a.TargetPascal}),");
 
+        var names = new StringBuilder();
+        foreach (var icon in icons)
+            names.AppendLine($"        IconName.{icon.Pascal},");
+
         var aliasNames = new StringBuilder();
         foreach (var a in aliases)
             aliasNames.AppendLine($"        [{Literal(a.Pascal)}] = IconName.{a.TargetPascal},");
@@ -115,13 +130,11 @@ internal static class CatalogEmitter
             public static class IconCatalog
             {
                 /// <summary>Number of icons in the catalog (excluding <see cref="IconName.None"/>).</summary>
-                public const int Count = {{icons.Length}};
+                public static int Count => {{icons.Length}};
 
-                // Icons are numbered 1..Count; former names come after them.
-                private static readonly Lazy<IReadOnlyList<IconInfo>> AllLazy = new(() =>
-                    Enumerable.Range(1, Count)
-                        .Select(i => Create((IconName)i)!)
-                        .ToArray());
+                private static readonly Lazy<IReadOnlyList<IconInfo>> AllLazy = new(() => new[]
+                {
+            {{names}}    }.Select(name => Create(name)!).ToArray());
 
                 private static readonly Lazy<(Dictionary<string, IconName> Exact, Dictionary<string, IconName> AnyCase)> Lookup = new(BuildLookup);
 
@@ -212,10 +225,14 @@ internal static class CatalogEmitter
         sb.AppendLine($"namespace {ns}.Icons;");
         sb.AppendLine();
         sb.AppendLine($"/// <summary>Icon <c>{icon.Kebab}</c> ({icon.Pack}). Carries its own path data, so unused icons are trimmed.</summary>");
-        sb.AppendLine($"public class {icon.Pascal} : global::{ns}.IconView");
+        sb.AppendLine($"public sealed class {icon.Pascal} : global::{ns}.IconView");
         sb.AppendLine("{");
+        // Properties, not constants: a constant is stored a second time as the field's value.
+        sb.AppendLine($"    internal static string StrokePath => {Literal(icon.Shapes.StrokeData)};");
+        sb.AppendLine($"    internal static string? FillPath => {LiteralOrNull(icon.Shapes.FillData)};");
+        sb.AppendLine();
         sb.AppendLine($"    /// <summary>Creates the <c>{icon.Kebab}</c> icon.</summary>");
-        sb.AppendLine($"    public {icon.Pascal}() : base(global::{ns}.IconName.{icon.Pascal}, {Literal(icon.Shapes.StrokeData)}, {LiteralOrNull(icon.Shapes.FillData)}) {{ }}");
+        sb.AppendLine($"    public {icon.Pascal}() : base(global::{ns}.IconName.{icon.Pascal}, StrokePath, FillPath) {{ }}");
         sb.AppendLine("}");
         return sb.ToString();
     }
@@ -230,7 +247,11 @@ internal static class CatalogEmitter
             sb.AppendLine($"/// <summary>Former name of <see cref=\"{a.TargetPascal}\"/> (<c>{a.Kebab}</c> → <c>{a.TargetKebab}</c>).</summary>");
             if (a.Deprecated)
                 sb.AppendLine($"[global::System.Obsolete(\"{IconAliases.ObsoleteMessage(a, a.TargetPascal)}\")]");
-            sb.AppendLine($"public sealed class {a.Pascal} : global::{ns}.Icons.{a.TargetPascal} {{ }}");
+            sb.AppendLine($"public sealed class {a.Pascal} : global::{ns}.IconView");
+            sb.AppendLine("{");
+            sb.AppendLine($"    /// <summary>Creates the <c>{a.TargetKebab}</c> icon.</summary>");
+            sb.AppendLine($"    public {a.Pascal}() : base(global::{ns}.IconName.{a.TargetPascal}, {a.TargetPascal}.StrokePath, {a.TargetPascal}.FillPath) {{ }}");
+            sb.AppendLine("}");
         }
         return sb.ToString();
     }

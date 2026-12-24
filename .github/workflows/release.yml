@@ -61,7 +61,7 @@ jobs:
       - name: Test
         run: |
           dotnet test ShellIcons.slnx --configuration Release --no-build --verbosity normal
-          dotnet test tests/ShellIcons.Maui.Tests --configuration Release --no-build --verbosity normal
+          dotnet test ShellIcons.Maui.slnx --configuration Release --no-build --verbosity normal
 
       - name: Pack
         run: |

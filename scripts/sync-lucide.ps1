@@ -43,28 +43,26 @@ try {
     Write-Host "  Downloading $archiveUrl"
     Invoke-WebRequest -Uri $archiveUrl -OutFile $zipPath -UseBasicParsing
 
-    Write-Host "  Extracting"
-    Expand-Archive -Path $zipPath -DestinationPath $tmp -Force
-
-    $extracted = Get-ChildItem -Path $tmp -Directory | Where-Object { $_.Name -like 'lucide-*' } | Select-Object -First 1
-    if (-not $extracted) { throw "Could not find extracted lucide-* directory in $tmp" }
-    $srcIcons = Join-Path $extracted.FullName 'icons'
-    if (-not (Test-Path $srcIcons)) { throw "Extracted archive has no 'icons' directory: $srcIcons" }
-
-    if (Test-Path $iconsDir) { Remove-Item $iconsDir -Recurse -Force }
-    New-Item -ItemType Directory -Path $iconsDir -Force | Out-Null
-
-    Write-Host "  Copying icons/"
-    Copy-Item -Path (Join-Path $srcIcons '*') -Destination $iconsDir -Recurse -Force
-
+    # Only icons/ and groups/: unpacking the whole repository (Lucide's website included) takes minutes.
     # Lucide 1.x metadata pulls shared tags from groups/ ("$group:check"); older tags have none.
-    if (Test-Path $groupsDir) { Remove-Item $groupsDir -Recurse -Force }
-    $srcGroups = Join-Path $extracted.FullName 'groups'
-    if (Test-Path $srcGroups) {
-        New-Item -ItemType Directory -Path $groupsDir -Force | Out-Null
-        Write-Host "  Copying groups/"
-        Copy-Item -Path (Join-Path $srcGroups '*.json') -Destination $groupsDir -Force
+    Write-Host "  Extracting icons/ and groups/"
+    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+    try {
+        $icons = @($zip.Entries | Where-Object { $_.FullName -match '^[^/]+/icons/[^/]+\.(svg|json)$' })
+        $groups = @($zip.Entries | Where-Object { $_.FullName -match '^[^/]+/groups/[^/]+\.json$' })
+        if (-not $icons) { throw "The archive has no 'icons' directory: $archiveUrl" }
+
+        foreach ($set in @(@{ Dir = $iconsDir; Entries = $icons }, @{ Dir = $groupsDir; Entries = $groups })) {
+            if (Test-Path $set.Dir) { Remove-Item $set.Dir -Recurse -Force }
+            if (-not $set.Entries) { continue }
+            New-Item -ItemType Directory -Path $set.Dir -Force | Out-Null
+            foreach ($entry in $set.Entries) {
+                [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, (Join-Path $set.Dir $entry.Name))
+            }
+        }
     }
+    finally { $zip.Dispose() }
 
     $svgCount = (Get-ChildItem -Path $iconsDir -Filter '*.svg' | Measure-Object).Count
     Write-Host "  Done: $svgCount icons vendored." -ForegroundColor Green

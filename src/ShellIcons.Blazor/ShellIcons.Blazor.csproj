@@ -4,10 +4,13 @@
     <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
     <RootNamespace>ShellIcons</RootNamespace>
 
+    <!-- Blazor WebAssembly and native apps only trim assemblies that say they allow it. -->
+    <IsTrimmable>true</IsTrimmable>
+
     <IsPackable>true</IsPackable>
     <PackageId>ShellIcons.Blazor</PackageId>
     <EnablePackageValidation>true</EnablePackageValidation>
-    <Description>Lucide-derived SVG icons for Blazor. Zero JS, zero CSS, tree-shakeable typed components auto-generated from the full 2,015-icon Lucide catalog.</Description>
+    <Description>Lucide-derived SVG icons for Blazor. Zero JS, zero CSS, tree-shakeable typed components auto-generated from the full 2,212-icon Lucide catalog.</Description>
   </PropertyGroup>
 
   <ItemGroup>
