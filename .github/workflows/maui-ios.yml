@@ -13,7 +13,7 @@ on:
 
 jobs:
   ios-simulator:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -23,18 +23,12 @@ jobs:
         with:
           global-json-file: global.json
 
-      # The full workload: restore covers every target of ShellIcons.Maui, Android included.
+      # Pinned: .NET for iOS only builds with the Xcode of its own version, and this workload has iOS 26.5.
+      # The full workload, because restore covers every target of ShellIcons.Maui, Android included.
       - name: Install the MAUI workload
-        run: dotnet workload install maui
-
-      # .NET for iOS only builds with the Xcode of its own version: iOS SDK 27.2.x needs Xcode 27.2.
-      - name: Select the matching Xcode
         run: |
-          ios=$(ls "$DOTNET_ROOT"/packs | grep -E '^Microsoft\.iOS\.Sdk' | head -1)
-          sdk=$(ls "$DOTNET_ROOT/packs/$ios" | sort -V | tail -1)
-          echo "$ios $sdk"
-          sudo xcode-select -s "/Applications/Xcode_$(echo "$sdk" | cut -d. -f1-2).app"
-          xcodebuild -version
+          sudo xcode-select -s /Applications/Xcode_26.5.app
+          dotnet workload install maui --version 10.0.401
 
       - name: Build for the simulator
         run: dotnet build samples/ShellIcons.Maui.Check -f net10.0-ios -c Debug -p:RuntimeIdentifier=iossimulator-arm64
