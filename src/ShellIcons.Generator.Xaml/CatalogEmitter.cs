@@ -227,8 +227,9 @@ internal static class CatalogEmitter
         sb.AppendLine($"/// <summary>Icon <c>{icon.Kebab}</c> ({icon.Pack}). Carries its own path data, so unused icons are trimmed.</summary>");
         sb.AppendLine($"public sealed class {icon.Pascal} : global::{ns}.IconView");
         sb.AppendLine("{");
-        sb.AppendLine($"    internal const string StrokePath = {Literal(icon.Shapes.StrokeData)};");
-        sb.AppendLine($"    internal const string? FillPath = {LiteralOrNull(icon.Shapes.FillData)};");
+        // Properties, not constants: a constant is stored a second time as the field's value.
+        sb.AppendLine($"    internal static string StrokePath => {Literal(icon.Shapes.StrokeData)};");
+        sb.AppendLine($"    internal static string? FillPath => {LiteralOrNull(icon.Shapes.FillData)};");
         sb.AppendLine();
         sb.AppendLine($"    /// <summary>Creates the <c>{icon.Kebab}</c> icon.</summary>");
         sb.AppendLine($"    public {icon.Pascal}() : base(global::{ns}.IconName.{icon.Pascal}, StrokePath, FillPath) {{ }}");
