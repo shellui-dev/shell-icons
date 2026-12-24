@@ -28,6 +28,10 @@ These change once, before the beta, so that later Lucide renames don't break any
 - `scripts/sync-lucide.ps1` unpacks only the folders it needs, which takes about a minute instead of many.
 - **The public API is checked against the last release.** Packing each package now compares it with the version in `PackageValidationBaselineVersion` (0.3.0-alpha) on NuGet and fails if a public type or member was removed or changed. CI packs on every pull request, so a break shows up there.
 
+### Fixed
+
+- **MAUI: the package needs MAUI 10.0.20 or later**, not 10.0.110. The dependency used to be the newest version on the build machine.
+
 <details>
 <summary>All 40 renamed icons</summary>
 
