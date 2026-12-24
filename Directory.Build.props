@@ -11,7 +11,7 @@
 
   <!-- Version. Bump here before tagging a release. See RELEASING.md. -->
   <PropertyGroup>
-    <Version>0.3.0-alpha</Version>
+    <Version>0.4.0-beta.1</Version>
   </PropertyGroup>
 
   <!-- Packing compares each package's public API with this published version and fails on a break. -->

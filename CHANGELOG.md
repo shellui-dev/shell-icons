@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 
 ## [Unreleased]
 
+## [0.4.0-beta.1] — 2026-12-24
+
 The catalog moves from Lucide 1.66.0 to **Lucide 1.96.0**: 2,212 icons, 197 of them new. Every icon name that worked in 0.3.0-alpha still works.
 
 ### Breaking
