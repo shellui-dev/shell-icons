@@ -6,6 +6,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 
 ## [Unreleased]
 
+### Breaking
+
+These change once, before the beta, so that later Lucide renames don't break anything. Recompile against this version; most code needs no edits.
+
+- **MAUI, Avalonia: `IconName` values no longer depend on the catalog.** Icons were numbered in order, so every added icon shifted the numbers, and a library compiled against one version showed the wrong icons with the next. Each value now comes from the name and never changes. If you stored the numbers, store the id or name instead and read it with `IconCatalog.TryParse`.
+- **Icon components and controls derive straight from `IconCore` / `IconView`, and are sealed.** `ChevronRightIcon` is no longer an `Icons.ChevronRight`, and `Trash2` no longer a `Trash`; a rename used to change those base types.
+- **`IconCatalog.Count` is a property** instead of a constant, which kept the old number in code compiled earlier.
+
 ### Added
 
 - **Blazor: `icons.json`** ships in the package as a static asset at `_content/ShellIcons.Blazor/icons.json`: every icon's id, component name, tags, categories and former names, the same JSON as `IconCatalog.ToJson()`. Pages, docs sites and tools can fetch the icon list without any server code. A test fails if the file drifts from the catalog.

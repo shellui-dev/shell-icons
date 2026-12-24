@@ -19,16 +19,26 @@ public class CatalogTests
         Assert.True(IconCatalog.Count > 2000, $"catalog has {IconCatalog.Count} icons");
         Assert.Equal(IconCatalog.Count, IconCatalog.All.Count);
         Assert.Equal(0, (int)IconName.None);
+    }
 
-        // Icons are 1..Count; former names come after them.
-        Assert.Equal(Enumerable.Range(1, IconCatalog.Count), IconCatalog.All.Select(i => (int)i.Name));
+    // Compilers copy enum values into calling assemblies, so these must never change between versions.
+    [Fact]
+    public void EnumValues_ComeFromTheName()
+    {
+        Assert.Equal(892515067, (int)IconName.House);
+        Assert.Equal(725260258, (int)IconName.ChevronRight);
+#pragma warning disable CS0618 // a former name keeps the value it had as an icon
+        Assert.Equal(393544629, (int)IconName.Trash2);
+#pragma warning restore CS0618
+
+        var values = Enum.GetNames<IconName>().Select(n => (int)Enum.Parse<IconName>(n)).ToList();
+        Assert.Equal(values.Count, values.Distinct().Count());
     }
 
 #pragma warning disable CS0618 // former names are [Obsolete]
     [Fact]
     public void FormerNames_ResolveToTheRenamedIcon()
     {
-        Assert.True((int)IconName.Trash2 > IconCatalog.Count);
         Assert.Equal(IconName.Trash, IconData.Resolve(IconName.Trash2));
         Assert.Equal(IconName.Funnel, IconCatalog.Get(IconName.Filter).Name);
         Assert.Equal(IconData.Get(IconName.CircleQuestionMark), IconData.Get(IconName.CircleHelp));
@@ -142,9 +152,11 @@ public class CatalogTests
     public void EveryIcon_HasATypedControl()
     {
         var typed = typeof(IconView).Assembly.GetTypes()
-            .Where(t => t.Namespace == "ShellIcons.Avalonia.Icons" && t.BaseType == typeof(IconView)) // former names derive from the renamed icon
+            .Where(t => t.Namespace == "ShellIcons.Avalonia.Icons" && t.IsPublic)
             .ToList();
 
-        Assert.Equal(IconCatalog.Count, typed.Count);
+        // Former names included, all straight from IconView: a base type that changes with a rename breaks the API.
+        Assert.Equal(Enum.GetNames<IconName>().Where(n => n != "None").Order(), typed.Select(t => t.Name).Order());
+        Assert.All(typed, t => Assert.Equal(typeof(IconView), t.BaseType));
     }
 }

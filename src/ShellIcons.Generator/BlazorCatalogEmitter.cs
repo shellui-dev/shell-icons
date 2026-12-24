@@ -57,7 +57,7 @@ internal static class BlazorCatalogEmitter
             public static class IconCatalog
             {
                 /// <summary>Number of icons in the catalog.</summary>
-                public const int Count = {{icons.Length}};
+                public static int Count => {{icons.Length}};
 
                 private static readonly Lazy<IReadOnlyList<IconInfo>> AllLazy = new(Build);
                 private static readonly Lazy<(Dictionary<string, IconInfo> Exact, Dictionary<string, IconInfo> AnyCase)> Lookup = new(BuildLookup);

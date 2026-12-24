@@ -18,24 +18,30 @@ public class SuffixedIconTests : IDisposable
     }
 
     [Fact]
-    public void Suffixed_LivesInRootNamespace_AndDerivesFromFlatComponent()
+    public void Suffixed_LivesInRootNamespace()
     {
         Assert.Equal("ShellIcons", typeof(ChevronRightIcon).Namespace);
-        Assert.Equal(typeof(Icons.ChevronRight), typeof(ChevronRightIcon).BaseType);
+    }
+
+    // Lucide renames icons; a base type that changes with the rename breaks the public API.
+    [Fact]
+    public void EveryComponent_DerivesStraightFromIconCore()
+    {
+        var components = typeof(IconCore).Assembly.GetTypes().Where(t => t.IsPublic && t.IsSubclassOf(typeof(IconCore))).ToList();
+
+        Assert.True(components.Count > 2 * IconCatalog.Count);
+        Assert.All(components, t => Assert.Equal(typeof(IconCore), t.BaseType));
     }
 
     [Fact]
     public void Suffixed_CoversCatalog_ExceptReservedShell()
     {
-        var suffixed = typeof(IconCore).Assembly.GetTypes()
-            .Where(t => t.Namespace == "ShellIcons" && t.Name.EndsWith("Icon") && t.IsSubclassOf(typeof(IconCore)))
-            .Where(t => t != typeof(ShellIcon))
-            .Where(t => t.Name == t.BaseType!.Name + "Icon") // former names derive from the renamed icon
-            .ToArray();
+        var missing = IconCatalog.All
+            .Where(i => typeof(IconCore).Assembly.GetType($"ShellIcons.{i.Name}Icon") is not { } t || t == typeof(ShellIcon))
+            .Select(i => i.Id);
 
-        // `shell` has no alias: ShellIcon is the dispatcher.
-        Assert.Equal(ShellIcon.Names.Count - 1, suffixed.Length);
-        Assert.Contains("shell", ShellIcon.Names);
+        // `shell` has no suffixed form: ShellIcon is the dispatcher.
+        Assert.Equal(["shell"], missing);
     }
 
     [Fact]
