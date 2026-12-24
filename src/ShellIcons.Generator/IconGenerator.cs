@@ -155,8 +155,8 @@ public sealed class IconGenerator : IIncrementalGenerator
     }
 
     /* Another component for an icon. It derives from IconCore, not from the icon's own component: Lucide
-       renames icons, and a changed base type breaks the public API. The markup is a constant, so the
-       compiler stores it once and an unused icon still trims. */
+       renames icons, and a changed base type breaks the public API. The markup comes from the
+       icon's own property (a constant would be stored twice), so an unused icon still trims. */
     private static void EmitIconClass(StringBuilder sb, string name, string kebab, string pascal)
     {
         sb.AppendLine($"public sealed class {name} : global::ShellIcons.IconCore");
@@ -183,7 +183,7 @@ public sealed class IconGenerator : IIncrementalGenerator
             /// <summary>Icon <c>{{d.KebabName}}</c> (source: {{d.SourcePack}}).</summary>
             public sealed class {{d.PascalName}} : global::ShellIcons.IconCore
             {
-                internal const string SvgMarkup = {{innerLiteral}};
+                internal static string SvgMarkup => {{innerLiteral}};
 
                 /// <inheritdoc />
                 protected override string IconName => "{{d.KebabName}}";

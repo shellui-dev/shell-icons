@@ -30,6 +30,9 @@ These change once, before the beta, so that later Lucide renames don't break any
 
 ### Fixed
 
+- **Blazor WebAssembly and MAUI apps now ship only the icons they use.** The packages weren't marked as trimmable, so published apps kept the whole catalog. A WebAssembly app with three icons downloads 6 KB of ShellIcons instead of 345 KB (Brotli). `<ShellIcon Name="…">` still keeps every icon, because its names are only known at runtime.
+- `IconCatalog.ToJson()` no longer uses reflection, so it works in trimmed apps.
+
 - **MAUI: the package needs MAUI 10.0.20 or later**, not 10.0.110. The dependency used to be the newest version on the build machine.
 
 <details>
