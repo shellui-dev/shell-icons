@@ -16,10 +16,7 @@
 
   <!-- Packing compares each package's public API with this published version and fails on a break. -->
   <PropertyGroup>
-    <PackageValidationBaselineVersion>0.3.0-alpha</PackageValidationBaselineVersion>
-    <!-- One break before the beta: generated icon types are sealed and derive straight from the base class,
-         and IconName values come from the names. Remove this line when the baseline moves to 0.4.0. -->
-    <NoWarn>$(NoWarn);CP0007;CP0009;CP0011</NoWarn>
+    <PackageValidationBaselineVersion>0.4.0-beta.1</PackageValidationBaselineVersion>
   </PropertyGroup>
 
   <PropertyGroup>
