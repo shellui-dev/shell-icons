@@ -47,6 +47,7 @@ jobs:
           pip install fb-idb
 
       - name: Run on the simulator
+        timeout-minutes: 25
         run: |
           app=$(find samples/ShellIcons.Maui.Check/bin/Debug/net10.0-ios -name 'ShellIcons.Maui.Check.app' -type d | head -1)
           REQUIRE_TAP=1 OUT=screenshots bash samples/ShellIcons.Maui.Check/run-ios-simulator.sh "$app"

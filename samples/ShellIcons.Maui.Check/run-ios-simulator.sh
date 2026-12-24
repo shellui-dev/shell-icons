@@ -22,8 +22,18 @@ for runtime in sorted((k for k in devices if ".iOS-" in k), key=version, reverse
 ')
 [ -n "$udid" ] || { echo "No iPhone simulator found" >&2; exit 1; }
 
-xcrun simctl boot "$udid" 2>/dev/null || true
-xcrun simctl bootstatus "$udid" -b
+# macOS has no `timeout`.
+limit() { perl -e 'alarm shift; exec @ARGV or die' "$@"; }
+
+# Booting sometimes hangs on GitHub's Macs. A normal first boot takes about 3 minutes.
+booted=
+for attempt in 1 2 3; do
+  if limit 300 xcrun simctl bootstatus "$udid" -b; then booted=1; break; fi
+  echo "The simulator didn't boot (attempt $attempt)" >&2
+  if [ -n "${CI:-}" ]; then killall -9 com.apple.CoreSimulator.CoreSimulatorService || true; fi
+  limit 60 xcrun simctl shutdown "$udid" || true
+done
+[ -n "$booted" ] || exit 1
 xcrun simctl ui "$udid" appearance light
 xcrun simctl install "$udid" "$APP"
 started=$(mktemp)
@@ -59,8 +69,8 @@ if ! command -v idb >/dev/null; then
   exit "${REQUIRE_TAP:-0}"
 fi
 
-idb connect "$udid" >/dev/null
-idb ui describe-all --udid "$udid" > "$OUT/ui-before.json"
+limit 60 idb connect "$udid" >/dev/null
+limit 60 idb ui describe-all --udid "$udid" > "$OUT/ui-before.json"
 
 # Tap the middle of the X icon (accessibility label "Close"); fall back to 24 points left of the label.
 read -r x y < <(python3 - "$OUT/ui-before.json" <<'PY'
@@ -76,10 +86,10 @@ else:
 PY
 )
 echo "Tapping the icon at $x,$y"
-idb ui tap --udid "$udid" "$x" "$y"
+limit 60 idb ui tap --udid "$udid" "$x" "$y"
 sleep 2
 xcrun simctl io "$udid" screenshot "$OUT/3-tapped.png"
-idb ui describe-all --udid "$udid" > "$OUT/ui-after.json"
+limit 60 idb ui describe-all --udid "$udid" > "$OUT/ui-after.json"
 
 if grep -q '"Tapped 1"' "$OUT/ui-after.json"; then
   echo "Tap reached the border"
