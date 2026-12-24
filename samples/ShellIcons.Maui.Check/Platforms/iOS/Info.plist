@@ -13,5 +13,8 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<!-- Without a launch screen, iOS runs the app in a small window with black bars. -->
+	<key>UILaunchScreen</key>
+	<dict/>
 </dict>
 </plist>

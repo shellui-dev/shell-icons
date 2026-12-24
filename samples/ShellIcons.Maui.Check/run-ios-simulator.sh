@@ -79,8 +79,18 @@ if ! command -v idb >/dev/null; then
   exit "${REQUIRE_TAP:-0}"
 fi
 
+# Writes the elements on screen to $1 once they include $2. The first reads can time out on a slow Mac.
+read_ui() {
+  for _ in 1 2 3 4 5 6; do
+    if limit 60 idb ui describe-all --udid "$udid" > "$1" && grep -q "$2" "$1"; then return; fi
+    sleep 5
+  done
+  echo "'$2' isn't on the screen" >&2
+  return 1
+}
+
 limit 60 idb connect "$udid" >/dev/null
-limit 60 idb ui describe-all --udid "$udid" > "$OUT/ui-before.json"
+read_ui "$OUT/ui-before.json" "Not tapped"
 
 # Tap the middle of the X icon (accessibility label "Close"); fall back to 24 points left of the label.
 read -r x y < <(python3 - "$OUT/ui-before.json" <<'PY'
@@ -99,9 +109,8 @@ echo "Tapping the icon at $x,$y"
 limit 60 idb ui tap --udid "$udid" "$x" "$y"
 sleep 2
 xcrun simctl io "$udid" screenshot "$OUT/3-tapped.png"
-limit 60 idb ui describe-all --udid "$udid" > "$OUT/ui-after.json"
 
-if grep -q '"Tapped 1"' "$OUT/ui-after.json"; then
+if read_ui "$OUT/ui-after.json" "Tapped 1"; then
   echo "Tap reached the border"
 else
   echo "Tap did not reach the border" >&2
