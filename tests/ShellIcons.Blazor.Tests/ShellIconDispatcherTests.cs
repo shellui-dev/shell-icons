@@ -40,7 +40,7 @@ public class ShellIconDispatcherTests : IDisposable
         Assert.Contains("chevron-right", ShellIcon.Names);
         Assert.Contains("house", ShellIcon.Names);
         Assert.Contains("zap", ShellIcon.Names);
-        Assert.Contains("triangle-alert", ShellIcon.Names);
+        Assert.Contains("triangle-exclamation-point", ShellIcon.Names);
         Assert.Contains("circle-check", ShellIcon.Names);
     }
 }
