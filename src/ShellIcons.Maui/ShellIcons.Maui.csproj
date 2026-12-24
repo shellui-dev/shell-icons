@@ -46,6 +46,12 @@
 		<AdditionalFiles Include="..\..\catalog\custom\icons\*.svg;..\..\catalog\custom\icons\*.json" />
 	</ItemGroup>
 
+	<!-- Compiled into the app, not into this assembly. -->
+	<ItemGroup>
+		<Compile Remove="buildTransitive\**" />
+		<None Include="buildTransitive\**" Pack="true" PackagePath="buildTransitive\" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<InternalsVisibleTo Include="ShellIcons.Maui.Tests" />
 	</ItemGroup>

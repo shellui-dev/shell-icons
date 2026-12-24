@@ -1,0 +1,8 @@
+<Project>
+
+	<!-- MAUI only finds the icons in XAML if the app's C# also uses this assembly. Apps that use icons in XAML alone get that from this file. -->
+	<ItemGroup Condition="'$(UseMaui)' == 'true' and '$(Language)' == 'C#'">
+		<Compile Include="$(MSBuildThisFileDirectory)ShellIconsReference.cs" Visible="false" />
+	</ItemGroup>
+
+</Project>
