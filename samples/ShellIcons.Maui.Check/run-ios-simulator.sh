@@ -23,7 +23,17 @@ for runtime in sorted((k for k in devices if ".iOS-" in k), key=version, reverse
 [ -n "$udid" ] || { echo "No iPhone simulator found" >&2; exit 1; }
 
 # macOS has no `timeout`.
-limit() { perl -e 'alarm shift; exec @ARGV or die' "$@"; }
+limit() {
+  perl -e '
+    my $seconds = shift;
+    my $pid = fork // die;
+    if (!$pid) { exec @ARGV or exit 127 }
+    $SIG{ALRM} = sub { kill 9, $pid; waitpid $pid, 0; print STDERR "Stopped after ${seconds}s: @ARGV\n"; exit 124 };
+    alarm $seconds;
+    waitpid $pid, 0;
+    exit($? & 127 ? 1 : $? >> 8);
+  ' "$@"
+}
 
 # Booting sometimes hangs on GitHub's Macs. A normal first boot takes about 3 minutes.
 booted=
