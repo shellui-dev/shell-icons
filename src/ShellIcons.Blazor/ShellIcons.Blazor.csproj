@@ -4,6 +4,9 @@
     <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
     <RootNamespace>ShellIcons</RootNamespace>
 
+    <!-- Blazor WebAssembly and native apps only trim assemblies that say they allow it. -->
+    <IsTrimmable>true</IsTrimmable>
+
     <IsPackable>true</IsPackable>
     <PackageId>ShellIcons.Blazor</PackageId>
     <EnablePackageValidation>true</EnablePackageValidation>

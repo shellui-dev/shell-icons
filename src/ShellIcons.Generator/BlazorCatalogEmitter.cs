@@ -110,11 +110,35 @@ internal static class BlazorCatalogEmitter
                 }
 
                 /// <summary>The catalog as JSON (<c>[{ "id", "name", "source", "tags", "categories", "aliases" }]</c>), to serve as an <c>icons.json</c> file.</summary>
-                public static string ToJson() =>
-                    System.Text.Json.JsonSerializer.Serialize(All, new System.Text.Json.JsonSerializerOptions
+                public static string ToJson()
+                {
+                    // Written by hand: JsonSerializer reads properties by reflection, which trimming can remove.
+                    using var stream = new System.IO.MemoryStream();
+                    using (var json = new System.Text.Json.Utf8JsonWriter(stream))
                     {
-                        PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
-                    });
+                        json.WriteStartArray();
+                        foreach (var icon in All)
+                        {
+                            json.WriteStartObject();
+                            json.WriteString("id", icon.Id);
+                            json.WriteString("name", icon.Name);
+                            json.WriteString("source", icon.Source);
+                            WriteList(json, "tags", icon.Tags);
+                            WriteList(json, "categories", icon.Categories);
+                            WriteList(json, "aliases", icon.Aliases);
+                            json.WriteEndObject();
+                        }
+                        json.WriteEndArray();
+                    }
+                    return System.Text.Encoding.UTF8.GetString(stream.GetBuffer(), 0, (int)stream.Length);
+                }
+
+                private static void WriteList(System.Text.Json.Utf8JsonWriter json, string name, IReadOnlyList<string> values)
+                {
+                    json.WriteStartArray(name);
+                    foreach (var value in values) json.WriteStringValue(value);
+                    json.WriteEndArray();
+                }
 
                 private static int Rank(IconInfo info, string q)
                 {

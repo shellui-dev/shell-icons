@@ -11,6 +11,9 @@
 		<RootNamespace>ShellIcons.Maui</RootNamespace>
 		<ShellIconsTarget>Maui</ShellIconsTarget>
 
+		<!-- Android and iOS apps only trim assemblies that say they allow it. -->
+		<IsTrimmable>true</IsTrimmable>
+
 		<IsPackable>true</IsPackable>
 		<PackageId>ShellIcons.Maui</PackageId>
 		<EnablePackageValidation>true</EnablePackageValidation>

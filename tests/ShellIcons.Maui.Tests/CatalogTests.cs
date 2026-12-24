@@ -2,6 +2,15 @@ namespace ShellIcons.Maui.Tests;
 
 public class CatalogTests
 {
+    // Without this mark, WebAssembly, Android and iOS apps ship every icon instead of the ones they use.
+    [Fact]
+    public void Assembly_IsMarkedTrimmable()
+    {
+        var metadata = typeof(IconView).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
+            .Cast<System.Reflection.AssemblyMetadataAttribute>();
+        Assert.Contains(metadata, m => m is { Key: "IsTrimmable", Value: "True" });
+    }
+
     [Fact]
     public void Enum_HasEveryIcon_PlusNone()
     {

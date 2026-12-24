@@ -22,6 +22,11 @@ These change once, before the beta, so that later Lucide renames don't break any
 
 - **The public API is checked against the last release.** Packing each package now compares it with the version in `PackageValidationBaselineVersion` (0.3.0-alpha) on NuGet and fails if a public type or member was removed or changed. CI packs on every pull request, so a break shows up there.
 
+### Fixed
+
+- **Blazor WebAssembly and MAUI apps now ship only the icons they use.** The packages weren't marked as trimmable, so published apps kept the whole catalog. A WebAssembly app with three icons downloads 6 KB of ShellIcons instead of 345 KB (Brotli). `<ShellIcon Name="…">` still keeps every icon, because its names are only known at runtime.
+- `IconCatalog.ToJson()` no longer uses reflection, so it works in trimmed apps.
+
 ## [0.3.0-alpha] — 2026-11-22
 
 The catalog moves from Lucide 0.475.0 to **Lucide 1.66.0**: 2,015 icons, 547 of them new. Lucide 1.x renamed 69 icons ShellIcons shipped and removed 18; renamed icons keep working under their old names. Blazor also gets `<IconDefaults>` and the same `IconCatalog` as the XAML packages.
