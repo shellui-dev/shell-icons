@@ -45,6 +45,7 @@ for attempt in 1 2 3; do
 done
 [ -n "$booted" ] || exit 1
 xcrun simctl ui "$udid" appearance light
+xcrun simctl status_bar "$udid" override --time 9:41 # so that only the theme changes between screenshots
 xcrun simctl install "$udid" "$APP"
 started=$(mktemp)
 pid=$(xcrun simctl launch --stdout="$PWD/$OUT/app.log" --stderr="$PWD/$OUT/app-errors.log" "$udid" "$BUNDLE" | awk '{print $NF}')
@@ -64,13 +65,18 @@ check_running
 
 # The icons take their color from a DynamicResource the app swaps when the theme changes.
 xcrun simctl ui "$udid" appearance dark
-sleep 5
-xcrun simctl io "$udid" screenshot "$OUT/2-dark.png"
-check_running
+for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  sleep 5
+  xcrun simctl io "$udid" screenshot "$OUT/2-dark.png"
+  check_running
+  cmp -s "$OUT/1-light.png" "$OUT/2-dark.png" || break
+done
 if cmp -s "$OUT/1-light.png" "$OUT/2-dark.png"; then
   echo "The page didn't change with the theme" >&2
   exit 1
 fi
+sleep 5 # the change may have been caught halfway
+xcrun simctl io "$udid" screenshot "$OUT/2-dark.png"
 xcrun simctl ui "$udid" appearance light
 sleep 3
 
