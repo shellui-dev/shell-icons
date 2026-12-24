@@ -93,7 +93,7 @@ Merge it to `main`.
 
 ```bash
 dotnet test ShellIcons.slnx --configuration Release
-dotnet test tests/ShellIcons.Maui.Tests --configuration Release
+dotnet test ShellIcons.Maui.slnx --configuration Release
 dotnet pack src/ShellIcons.Blazor/ShellIcons.Blazor.csproj --configuration Release --output nupkgs
 dotnet pack src/ShellIcons.Maui/ShellIcons.Maui.csproj --configuration Release --output nupkgs
 dotnet pack src/ShellIcons.Avalonia/ShellIcons.Avalonia.csproj --configuration Release --output nupkgs

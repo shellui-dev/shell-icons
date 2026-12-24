@@ -90,5 +90,5 @@ The conversion contract for custom icons is in [catalog/custom/README.md](https:
 - Builds with zero warnings for `net10.0`, `net10.0-android`, `net10.0-ios`, `net10.0-maccatalyst`, `net10.0-windows10.0.19041.0` (on Windows, with the MAUI workloads).
 - Tests on the plain `net10.0` build, including a compiled XAML fixture (xmlns, string → `IconName`, `icons:Image` next to MAUI's `Image`).
 - A check that parses every icon into MAUI geometry and keeps every endpoint on the 24×24 grid. It caught a stray off-canvas shape in Lucide's own `save-off.svg`.
-- Rendered from the packed package in a Windows app and on an Android emulator (API 35): sizes, colours, filled shapes, former names and taps passing through to the container. Not yet looked at on iOS.
+- Rendered in a Windows app, on an Android emulator (API 35, trimmed Release build) and on an iPhone simulator (iOS 26.5): sizes, colours, dark mode, filled shapes, former names and taps passing through to the container. The iOS check runs on every pull request that touches this package.
 - A check that every icon keeps half a default stroke away from the edges of its 24×24 grid, so MAUI never moves it.

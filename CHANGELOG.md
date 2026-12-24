@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 
 ## [Unreleased]
 
+## [0.4.0-beta.1] — 2026-12-25
+
 The catalog moves from Lucide 1.66.0 to **Lucide 1.96.0**: 2,212 icons, 197 of them new. Every icon name that worked in 0.3.0-alpha still works.
 
 ### Breaking
@@ -20,6 +22,8 @@ These change once, before the beta, so that later Lucide renames don't break any
 
 - **197 new icons** from Lucide 1.96.0, on every target.
 - **Blazor: `icons.json`** ships in the package as a static asset at `_content/ShellIcons.Blazor/icons.json`: every icon's id, component name, tags, categories and former names, the same JSON as `IconCatalog.ToJson()`. Pages, docs sites and tools can fetch the icon list without any server code. A test fails if the file drifts from the catalog.
+
+- **MAUI is checked on iOS.** A sample app runs on an iPhone simulator in CI: icons, dark mode and taps.
 
 ### Changed
 
