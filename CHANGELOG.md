@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 
 ## [Unreleased]
 
+The catalog moves from Lucide 1.66.0 to **Lucide 1.96.0**: 2,212 icons, 197 of them new. Every icon name that worked in 0.3.0-alpha still works.
+
 ### Breaking
 
 These change once, before the beta, so that later Lucide renames don't break anything. Recompile against this version; most code needs no edits.
@@ -16,11 +18,63 @@ These change once, before the beta, so that later Lucide renames don't break any
 
 ### Added
 
+- **197 new icons** from Lucide 1.96.0, on every target.
 - **Blazor: `icons.json`** ships in the package as a static asset at `_content/ShellIcons.Blazor/icons.json`: every icon's id, component name, tags, categories and former names, the same JSON as `IconCatalog.ToJson()`. Pages, docs sites and tools can fetch the icon list without any server code. A test fails if the file drifts from the catalog.
 
 ### Changed
 
+- **40 icons have new names**, mostly `…-alert` → `…-exclamation-point` and `…-arrow-out-…` → `…-arrow-…-exit`. The old names still work. 27 of them give an obsolete warning that names the replacement; Lucide keeps the other 13, such as `triangle-alert` and `circle-alert`, as permanent aliases, so they don't warn. The full list is below.
+- About 50 icons were visibly redrawn upstream, for example `bitcoin`, `link`, `send`, `route` and `cloud-upload`. They still show the same thing.
+- `scripts/sync-lucide.ps1` unpacks only the folders it needs, which takes about a minute instead of many.
 - **The public API is checked against the last release.** Packing each package now compares it with the version in `PackageValidationBaselineVersion` (0.3.0-alpha) on NuGet and fails if a public type or member was removed or changed. CI packs on every pull request, so a break shows up there.
+
+<details>
+<summary>All 40 renamed icons</summary>
+
+| Before | Now | Old name warns |
+|---|---|---|
+| `accessibility` (`Accessibility`) | `person-wheelchair-mobility` (`PersonWheelchairMobility`) | yes |
+| `badge-alert` (`BadgeAlert`) | `badge-exclamation-point` (`BadgeExclamationPoint`) | no |
+| `battery-warning` (`BatteryWarning`) | `battery-exclamation-point` (`BatteryExclamationPoint`) | no |
+| `bike` (`Bike`) | `person-cycling` (`PersonCycling`) | yes |
+| `book-alert` (`BookAlert`) | `book-exclamation-point` (`BookExclamationPoint`) | no |
+| `circle-alert` (`CircleAlert`) | `circle-exclamation-point` (`CircleExclamationPoint`) | no |
+| `circle-arrow-out-down-left` (`CircleArrowOutDownLeft`) | `circle-arrow-down-left-exit` (`CircleArrowDownLeftExit`) | yes |
+| `circle-arrow-out-down-right` (`CircleArrowOutDownRight`) | `circle-arrow-down-right-exit` (`CircleArrowDownRightExit`) | yes |
+| `circle-arrow-out-up-left` (`CircleArrowOutUpLeft`) | `circle-arrow-up-left-exit` (`CircleArrowUpLeftExit`) | yes |
+| `circle-arrow-out-up-right` (`CircleArrowOutUpRight`) | `circle-arrow-up-right-exit` (`CircleArrowUpRightExit`) | yes |
+| `clock-alert` (`ClockAlert`) | `clock-exclamation-point` (`ClockExclamationPoint`) | no |
+| `cloud-alert` (`CloudAlert`) | `cloud-exclamation-point` (`CloudExclamationPoint`) | no |
+| `fold-horizontal` (`FoldHorizontal`) | `arrows-to-axis-dashed-vertical` (`ArrowsToAxisDashedVertical`) | yes |
+| `fold-vertical` (`FoldVertical`) | `arrows-to-axis-dashed-horizontal` (`ArrowsToAxisDashedHorizontal`) | yes |
+| `link-2` (`Link2`) | `link-horizontal` (`LinkHorizontal`) | yes |
+| `link-2-off` (`Link2Off`) | `link-horizontal-off` (`LinkHorizontalOff`) | yes |
+| `mail-warning` (`MailWarning`) | `mail-exclamation-point` (`MailExclamationPoint`) | no |
+| `message-circle-warning` (`MessageCircleWarning`) | `message-circle-exclamation-point` (`MessageCircleExclamationPoint`) | no |
+| `message-square-warning` (`MessageSquareWarning`) | `message-square-exclamation-point` (`MessageSquareExclamationPoint`) | no |
+| `navigation-2` (`Navigation2`) | `navigation-vertical` (`NavigationVertical`) | yes |
+| `navigation-2-off` (`Navigation2Off`) | `navigation-vertical-off` (`NavigationVerticalOff`) | yes |
+| `octagon-alert` (`OctagonAlert`) | `octagon-exclamation-point` (`OctagonExclamationPoint`) | no |
+| `person-standing` (`PersonStanding`) | `person-arms-spread` (`PersonArmsSpread`) | yes |
+| `search-alert` (`SearchAlert`) | `search-exclamation-point` (`SearchExclamationPoint`) | no |
+| `shield-alert` (`ShieldAlert`) | `shield-exclamation-point` (`ShieldExclamationPoint`) | no |
+| `square-arrow-out-down-left` (`SquareArrowOutDownLeft`) | `square-arrow-down-left-exit` (`SquareArrowDownLeftExit`) | yes |
+| `square-arrow-out-down-right` (`SquareArrowOutDownRight`) | `square-arrow-down-right-exit` (`SquareArrowDownRightExit`) | yes |
+| `square-arrow-out-up-left` (`SquareArrowOutUpLeft`) | `square-arrow-up-left-exit` (`SquareArrowUpLeftExit`) | yes |
+| `square-arrow-out-up-right` (`SquareArrowOutUpRight`) | `square-arrow-up-right-exit` (`SquareArrowUpRightExit`) | yes |
+| `square-centerline-dashed-horizontal` (`SquareCenterlineDashedHorizontal`) | `square-axis-dashed-vertical` (`SquareAxisDashedVertical`) | yes |
+| `square-centerline-dashed-vertical` (`SquareCenterlineDashedVertical`) | `square-axis-dashed-horizontal` (`SquareAxisDashedHorizontal`) | yes |
+| `square-split-horizontal` (`SquareSplitHorizontal`) | `square-axis-vertical` (`SquareAxisVertical`) | yes |
+| `square-split-vertical` (`SquareSplitVertical`) | `square-axis-horizontal` (`SquareAxisHorizontal`) | yes |
+| `triangle-alert` (`TriangleAlert`) | `triangle-exclamation-point` (`TriangleExclamationPoint`) | no |
+| `triangles-centerline-dashed-horizontal` (`TrianglesCenterlineDashedHorizontal`) | `carets-to-axis-dashed-horizontal` (`CaretsToAxisDashedHorizontal`) | yes |
+| `triangles-centerline-dashed-vertical` (`TrianglesCenterlineDashedVertical`) | `carets-to-axis-dashed-vertical` (`CaretsToAxisDashedVertical`) | yes |
+| `unfold-horizontal` (`UnfoldHorizontal`) | `arrows-from-axis-dashed-vertical` (`ArrowsFromAxisDashedVertical`) | yes |
+| `unfold-vertical` (`UnfoldVertical`) | `arrows-from-axis-dashed-horizontal` (`ArrowsFromAxisDashedHorizontal`) | yes |
+| `unlink` (`Unlink`) | `link-broken` (`LinkBroken`) | yes |
+| `unlink-2` (`Unlink2`) | `link-horizontal-broken` (`LinkHorizontalBroken`) | yes |
+
+</details>
 
 ## [0.3.0-alpha] — 2026-11-22
 
