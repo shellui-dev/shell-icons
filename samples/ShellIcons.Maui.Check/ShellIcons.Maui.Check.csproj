@@ -27,4 +27,7 @@
 		<ProjectReference Include="..\..\src\ShellIcons.Maui\ShellIcons.Maui.csproj" />
 	</ItemGroup>
 
+	<!-- NuGet imports this for apps that install the package. -->
+	<Import Project="..\..\src\ShellIcons.Maui\buildTransitive\ShellIcons.Maui.targets" />
+
 </Project>

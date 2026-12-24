@@ -37,18 +37,19 @@ jobs:
         with:
           python-version: '3.11'
 
-      # idb drives the tap; the screenshots don't need it.
+      # idb drives the tap. If it can't be installed, the screenshots are still taken before the run fails.
       - name: Install idb
         continue-on-error: true
         run: |
           brew tap facebook/fb
+          brew trust facebook/fb/idb-companion
           brew install idb-companion
           pip install fb-idb
 
       - name: Run on the simulator
         run: |
           app=$(find samples/ShellIcons.Maui.Check/bin/Debug/net10.0-ios -name 'ShellIcons.Maui.Check.app' -type d | head -1)
-          OUT=screenshots bash samples/ShellIcons.Maui.Check/run-ios-simulator.sh "$app"
+          REQUIRE_TAP=1 OUT=screenshots bash samples/ShellIcons.Maui.Check/run-ios-simulator.sh "$app"
 
       - name: Upload screenshots
         if: always()

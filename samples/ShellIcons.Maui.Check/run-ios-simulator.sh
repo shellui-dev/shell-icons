@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the check app on an iOS Simulator: screenshots in light and dark mode, then a tap on the icon.
 # Usage: run-ios-simulator.sh path/to/ShellIcons.Maui.Check.app   (screenshots go to $OUT, default ./screenshots)
-# The tap needs idb (pip install fb-idb, brew install facebook/fb/idb-companion); without it the tap is skipped.
+# The tap needs idb (pip install fb-idb, brew install facebook/fb/idb-companion). Without it the tap is skipped, or fails if REQUIRE_TAP=1.
 set -euo pipefail
 
 APP=${1:?path to ShellIcons.Maui.Check.app}
@@ -26,20 +26,37 @@ xcrun simctl boot "$udid" 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl ui "$udid" appearance light
 xcrun simctl install "$udid" "$APP"
-xcrun simctl launch "$udid" "$BUNDLE"
+started=$(mktemp)
+pid=$(xcrun simctl launch --stdout="$PWD/$OUT/app.log" --stderr="$PWD/$OUT/app-errors.log" "$udid" "$BUNDLE" | awk '{print $NF}')
+
+# A crashed app leaves the home screen, which still makes a fine-looking screenshot.
+check_running() {
+  kill -0 "$pid" 2>/dev/null && return
+  echo "The app crashed" >&2
+  tail -60 "$OUT/app.log" "$OUT/app-errors.log" >&2 || true
+  find ~/Library/Logs/DiagnosticReports -newer "$started" -name 'ShellIcons*' -exec cp {} "$OUT/" \; || true
+  exit 1
+}
+
 sleep 20
 xcrun simctl io "$udid" screenshot "$OUT/1-light.png"
+check_running
 
 # The icons take their color from a DynamicResource the app swaps when the theme changes.
 xcrun simctl ui "$udid" appearance dark
 sleep 5
 xcrun simctl io "$udid" screenshot "$OUT/2-dark.png"
+check_running
+if cmp -s "$OUT/1-light.png" "$OUT/2-dark.png"; then
+  echo "The page didn't change with the theme" >&2
+  exit 1
+fi
 xcrun simctl ui "$udid" appearance light
 sleep 3
 
 if ! command -v idb >/dev/null; then
   echo "idb not found: skipping the tap check"
-  exit 0
+  exit "${REQUIRE_TAP:-0}"
 fi
 
 idb connect "$udid" >/dev/null
