@@ -124,7 +124,7 @@ Pushing the tag triggers `.github/workflows/release.yml`. Because of the `releas
 
 ### 7. Move the API baseline
 
-Once the packages are on NuGet, set `PackageValidationBaselineVersion` in [`Directory.Build.props`](Directory.Build.props) to the version you just released and delete any `CompatibilitySuppressions.xml` files: the breaks they recorded are now part of the baseline. Do it in its own PR, so later changes are checked against what users actually have.
+Once the packages are on NuGet, set `PackageValidationBaselineVersion` in [`Directory.Build.props`](Directory.Build.props) to the version you just released and delete any `CompatibilitySuppressions.xml` files and `CP…` codes under `NoWarn` there: the breaks they recorded are now part of the baseline. Do it in its own PR, so later changes are checked against what users actually have.
 
 ## What the workflow does, step by step
 
