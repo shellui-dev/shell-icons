@@ -11,6 +11,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 - **Phosphor icons**, in three new packages: `ShellIcons.Phosphor.Blazor`, `ShellIcons.Phosphor.Maui` and `ShellIcons.Phosphor.Avalonia`. 1,512 icons (Phosphor 2.1.1), each in six weights: thin, light, regular, bold, fill and duotone. Components are named `Ph…`, such as `<PhHeart Weight="PhosphorWeight.Fill" />`, so they don't clash with the Lucide icons and both sets work on one page. In MAUI and Avalonia they share the `https://shellicons.dev/…` xmlns with the Lucide icons.
 - **Blazor: `SvgIcon`**, the base class both icon sets share. `IconCore` now derives from it. `<IconDefaults>` also sets the size and class of Phosphor icons.
 - **Icons that Lucide removes keep working until our next major version.** They stay in every package and give an obsolete warning. `IconInfo.IsRetired` marks them, and `icons.json` has `"retired": true`, so icon pickers can leave them out. The exception is a logo Lucide removes for trademark reasons. No icon is retired yet.
+- **Blazor: the build checks icon names.** `<ShellIcon Name="calender" />` used to draw nothing without telling you. Now it's a warning, `SHELLICONS010`, with the file, the line and the name you probably meant. It checks names written directly in `.razor` files, not ones from code (`Name="@icon"`).
+- **Blazor: editors suggest the typed icon** (`SHELLICONS011`) for a fixed name, because `<ShellIcon>` keeps every icon in a trimmed app. It's a hint, not a build warning.
 
 ### Fixed
 

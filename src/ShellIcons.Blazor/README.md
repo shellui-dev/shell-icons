@@ -69,6 +69,19 @@ Runtime lookup by kebab-case name, for icons whose identity is data-driven. Refe
 <ShellIcon Name="@page.IconName" Size="20" />
 ```
 
+The build checks names written directly in `.razor` files. A name that doesn't exist draws nothing, so you get a warning with the closest match:
+
+```
+Home.razor(4,21): warning SHELLICONS010: There is no icon named 'calender', so <ShellIcon> draws nothing. Did you mean 'calendar'?
+```
+
+For a name that does exist, your editor suggests the typed icon (`SHELLICONS011`, a hint that doesn't show up in builds). To turn a check off or make it an error, set it in a `.globalconfig` file:
+
+```ini
+is_global = true
+dotnet_diagnostic.SHELLICONS010.severity = error
+```
+
 ### `<ChevronRight />` — flat components (⚠️ RZ9985 trap)
 
 `@using ShellIcons.Icons` puts all 2,212 unprefixed names into your tag lookup. With a UI kit that has `Badge`, `Table`, `Router`, etc., you get RZ9985 collisions.
