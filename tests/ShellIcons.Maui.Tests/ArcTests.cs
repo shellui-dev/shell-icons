@@ -57,6 +57,20 @@ public class ArcTests
         }
     }
 
+    // iOS shows a faint ring inside a dot whose outline is stroked as curves.
+    [Fact]
+    public void Arc_TighterThanTheStroke_IsDrawnAsShortLines()
+    {
+        foreach (var scale in new[] { 0.5, 1, 4 })
+        {
+            var half = IconGeometry.Parse("M 1 0.5 A 0.5 0.5 0 0 1 0 0.5", scale).Figures[0].Segments;
+
+            Assert.Equal(8, half.Count);
+            Assert.All(half.Cast<LineSegment>(), l =>
+                Assert.Equal(0.5, Math.Sqrt(Math.Pow(l.Point.X / scale - 0.5, 2) + Math.Pow(l.Point.Y / scale - 0.5, 2)), 6));
+        }
+    }
+
     private static IEnumerable<Point> Samples(PathFigure figure)
     {
         var from = figure.StartPoint;

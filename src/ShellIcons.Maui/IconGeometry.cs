@@ -61,7 +61,7 @@ internal static class IconGeometry
                     var isLargeArc = tokens[i++] == "1";
                     var sweep = tokens[i++] == "1";
                     var end = ReadPoint(tokens, ref i, scale);
-                    AddArc(target.Segments, current, end, size, rotation, isLargeArc, sweep);
+                    AddArc(target.Segments, current, end, size, rotation, isLargeArc, sweep, scale);
                     current = end;
                     break;
                 }
@@ -83,7 +83,7 @@ internal static class IconGeometry
 
     /* Adds an SVG arc as Bézier curves, one per quarter turn at most. MAUI's own ArcSegment gives NaN for
        arcs shorter than about 0.8 units, and Android then drops the whole path. */
-    private static void AddArc(PathSegmentCollection segments, Point start, Point end, Size radii, double rotation, bool isLargeArc, bool sweep)
+    private static void AddArc(PathSegmentCollection segments, Point start, Point end, Size radii, double rotation, bool isLargeArc, bool sweep, double scale)
     {
         // Centre and angles from the endpoints: SVG 1.1, appendix F.6.5.
         var (sin, cos) = Math.SinCos(rotation * Math.PI / 180);
@@ -105,17 +105,20 @@ internal static class IconGeometry
             cos * (cx + rx * px) - sin * (cy + ry * py) + (start.X + end.X) / 2,
             sin * (cx + rx * px) + cos * (cy + ry * py) + (start.Y + end.Y) / 2);
 
-        var count = Math.Max(1, (int)Math.Ceiling(Math.Abs(turn) / (Math.PI / 2) - 1e-6));
+        /* Arcs tighter than half the default stroke, such as dots, become short lines, 16 to a circle: stroking
+           them as curves leaves a faint ring inside the dot on iOS. */
+        var tight = Math.Max(rx, ry) < scale * 0.99;
+        var count = Math.Max(1, (int)Math.Ceiling(Math.Abs(turn) / (Math.PI / (tight ? 8 : 2)) - 1e-6));
         var step = turn / count;
         var handle = 4d / 3 * Math.Tan(step / 4);
         for (var n = 0; n < count; n++)
         {
             var (sin1, cos1) = Math.SinCos(from + n * step);
             var (sin2, cos2) = Math.SinCos(from + (n + 1) * step);
-            segments.Add(new BezierSegment(
-                OnPage(cos1 - handle * sin1, sin1 + handle * cos1),
-                OnPage(cos2 + handle * sin2, sin2 - handle * cos2),
-                n == count - 1 ? end : OnPage(cos2, sin2)));
+            var point = n == count - 1 ? end : OnPage(cos2, sin2);
+            segments.Add(tight
+                ? new LineSegment(point)
+                : new BezierSegment(OnPage(cos1 - handle * sin1, sin1 + handle * cos1), OnPage(cos2 + handle * sin2, sin2 - handle * cos2), point));
         }
     }
 
