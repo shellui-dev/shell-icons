@@ -6,6 +6,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 
 ## [Unreleased]
 
+### Added
+
+- **Phosphor icons**, in three new packages: `ShellIcons.Phosphor.Blazor`, `ShellIcons.Phosphor.Maui` and `ShellIcons.Phosphor.Avalonia`. 1,512 icons (Phosphor 2.1.1), each in six weights: thin, light, regular, bold, fill and duotone. Components are named `Ph…`, such as `<PhHeart Weight="PhosphorWeight.Fill" />`, so they don't clash with the Lucide icons and both sets work on one page. In MAUI and Avalonia they share the `https://shellicons.dev/…` xmlns with the Lucide icons.
+- **Blazor: `SvgIcon`**, the base class both icon sets share. `IconCore` now derives from it. `<IconDefaults>` also sets the size and class of Phosphor icons.
+
 ### Fixed
 
 - **MAUI: icons with tiny arcs were blank on Android.** At size 24 this hit 104 icons, `activity` and `camera-off` among them, and at size 16 it hit 280. MAUI turns very short arcs into invalid points, and Android then skips the whole path. `ShellIcons.Maui` now draws arcs as curves, so every icon shows at every size.
