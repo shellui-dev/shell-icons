@@ -166,6 +166,8 @@ const icons = await fetch('_content/ShellIcons.Blazor/icons.json').then(r => r.j
 
 It's served like any static asset from a Razor class library, with `app.MapStaticAssets()` or `app.UseStaticFiles()`. `IconCatalog.ToJson()` returns the same JSON if you'd rather serve it at your own URL.
 
+Icons that Lucide has removed keep working until the next major version of ShellIcons, with an obsolete warning. `IconInfo.IsRetired` is true for them (`"retired": true` in the JSON), so a picker can leave them out.
+
 The catalog holds metadata only; using it doesn't keep the icons themselves in a trimmed app.
 
 ## Licensing

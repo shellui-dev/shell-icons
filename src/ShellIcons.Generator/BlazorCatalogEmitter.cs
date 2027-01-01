@@ -15,9 +15,9 @@ internal static class BlazorCatalogEmitter
         foreach (var icon in icons)
         {
             var m = meta.TryGetValue(icon.KebabName, out var found) ? found : IconMetadata.Empty;
-            entries.Append($"            new IconInfo({Literal(icon.KebabName)}, {Literal(icon.PascalName)}, {Literal(icon.SourcePack)}, ");
+            entries.Append($"            new IconInfo({Literal(icon.KebabName)}, {Literal(icon.PascalName)}, {Literal(CatalogPack.Source(icon.SourcePack))}, ");
             entries.Append(Array(m.Tags)).Append(", ").Append(Array(m.Categories)).Append(", ").Append(Array(m.Aliases));
-            entries.AppendLine("),");
+            entries.AppendLine(icon.Retired ? ") { IsRetired = true }," : "),");
         }
 
         // C# names of former names (Trash2) also resolve; their kebab ids are already in each icon's Aliases.
@@ -48,7 +48,11 @@ internal static class BlazorCatalogEmitter
                 string Source,
                 IReadOnlyList<string> Tags,
                 IReadOnlyList<string> Categories,
-                IReadOnlyList<string> Aliases);
+                IReadOnlyList<string> Aliases)
+            {
+                /// <summary>Lucide removed this icon. It still renders, but the next major version of ShellIcons drops it, so icon pickers should leave it out.</summary>
+                public bool IsRetired { get; init; }
+            }
 
             /// <summary>
             /// Every icon with its tags, categories and former names, for icon pickers, search and tools.
@@ -109,7 +113,7 @@ internal static class BlazorCatalogEmitter
                         .Select(x => x.Info);
                 }
 
-                /// <summary>The catalog as JSON (<c>[{ "id", "name", "source", "tags", "categories", "aliases" }]</c>), to serve as an <c>icons.json</c> file.</summary>
+                /// <summary>The catalog as JSON (<c>[{ "id", "name", "source", "tags", "categories", "aliases" }]</c>), to serve as an <c>icons.json</c> file. Icons that Lucide removed also have <c>"retired": true</c>.</summary>
                 public static string ToJson()
                 {
                     // Written by hand: JsonSerializer reads properties by reflection, which trimming can remove.
@@ -126,6 +130,7 @@ internal static class BlazorCatalogEmitter
                             WriteList(json, "tags", icon.Tags);
                             WriteList(json, "categories", icon.Categories);
                             WriteList(json, "aliases", icon.Aliases);
+                            if (icon.IsRetired) json.WriteBoolean("retired", true);
                             json.WriteEndObject();
                         }
                         json.WriteEndArray();

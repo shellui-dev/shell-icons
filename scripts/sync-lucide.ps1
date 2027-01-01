@@ -7,13 +7,22 @@
     `icons/` directory into `catalog/lucide/icons/`, and the tag groups the icon
     metadata refers to (`$group:…`) into `catalog/lucide/groups/`. Idempotent: safe to re-run.
 
+    An icon the new version no longer has moves to `catalog/retired/icons/`, so apps that use it keep
+    working with a warning until our next major version. Renamed icons don't: Lucide lists the old
+    name as an alias of the new icon.
+
+.PARAMETER Drop
+    Icons to delete instead of retiring, for logos Lucide removed for trademark reasons.
+
 .EXAMPLE
     ./scripts/sync-lucide.ps1
     ./scripts/sync-lucide.ps1 -Version 0.480.0
+    ./scripts/sync-lucide.ps1 -Version 2.0.0 -Drop github,slack
 #>
 [CmdletBinding()]
 param(
-    [string]$Version
+    [string]$Version,
+    [string[]]$Drop = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,6 +32,7 @@ $versionFile = Join-Path $repoRoot 'LUCIDE_VERSION.txt'
 $catalogDir = Join-Path $repoRoot 'catalog\lucide'
 $iconsDir = Join-Path $catalogDir 'icons'
 $groupsDir = Join-Path $catalogDir 'groups'
+$retiredDir = Join-Path $repoRoot 'catalog\retired\icons'
 
 if (-not $Version) {
     if (-not (Test-Path $versionFile)) {
@@ -53,6 +63,10 @@ try {
         $groups = @($zip.Entries | Where-Object { $_.FullName -match '^[^/]+/groups/[^/]+\.json$' })
         if (-not $icons) { throw "The archive has no 'icons' directory: $archiveUrl" }
 
+        # Kept aside to find the icons the new version doesn't have.
+        $previousDir = Join-Path $tmp 'previous'
+        if (Test-Path $iconsDir) { Move-Item $iconsDir $previousDir }
+
         foreach ($set in @(@{ Dir = $iconsDir; Entries = $icons }, @{ Dir = $groupsDir; Entries = $groups })) {
             if (Test-Path $set.Dir) { Remove-Item $set.Dir -Recurse -Force }
             if (-not $set.Entries) { continue }
@@ -63,6 +77,33 @@ try {
         }
     }
     finally { $zip.Dispose() }
+
+    # Every id that still works: the icons, and the former names their metadata lists.
+    $known = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+    foreach ($file in [System.IO.Directory]::GetFiles($iconsDir, '*.json')) {
+        [void]$known.Add([System.IO.Path]::GetFileNameWithoutExtension($file))
+        foreach ($alias in (ConvertFrom-Json ([System.IO.File]::ReadAllText($file))).aliases) {
+            if ($alias -is [string]) { [void]$known.Add($alias) } else { [void]$known.Add($alias.name) }
+        }
+    }
+
+    New-Item -ItemType Directory -Path $retiredDir -Force | Out-Null
+    $retired = @()
+    foreach ($file in @(Get-ChildItem $previousDir -Filter '*.svg' -ErrorAction SilentlyContinue)) {
+        if ($known.Contains($file.BaseName) -or $Drop -contains $file.BaseName) { continue }
+        Copy-Item (Join-Path $previousDir "$($file.BaseName).*") $retiredDir -Force
+        $retired += $file.BaseName
+    }
+    # An icon Lucide brought back, or now lists as a former name, isn't retired any more.
+    foreach ($file in @(Get-ChildItem $retiredDir -Filter '*.svg')) {
+        if ($known.Contains($file.BaseName) -or $Drop -contains $file.BaseName) {
+            Remove-Item (Join-Path $retiredDir "$($file.BaseName).svg"), (Join-Path $retiredDir "$($file.BaseName).json") -ErrorAction SilentlyContinue
+        }
+    }
+    if ($retired) {
+        Write-Host "  Lucide removed $($retired.Count) icons. Kept in catalog/retired: $($retired -join ', ')" -ForegroundColor Yellow
+        Write-Host '  If any is a logo removed for trademark reasons, run again with -Drop <name>. List the rest in the CHANGELOG.' -ForegroundColor Yellow
+    }
 
     $svgCount = (Get-ChildItem -Path $iconsDir -Filter '*.svg' | Measure-Object).Count
     Write-Host "  Done: $svgCount icons vendored." -ForegroundColor Green

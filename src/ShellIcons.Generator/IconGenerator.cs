@@ -10,8 +10,9 @@ using ShellIcons.Generator.Xaml;
 namespace ShellIcons.Generator;
 
 /* Emits typed components, their {Name}Icon aliases, the ShellIcon dispatcher, the Icon factory and
-   IconCatalog from catalog/lucide and catalog/custom SVGs. A custom icon overrides a Lucide one of the
-   same name. Names the JSON sidecars list as aliases (an icon's former names) render that icon too. */
+   IconCatalog from the catalog/ SVGs. A custom icon overrides a Lucide one of the same name; icons Lucide
+   removed come from catalog/retired and are [Obsolete]. Names the JSON sidecars list as aliases (an icon's
+   former names) render that icon too. */
 [Generator]
 public sealed class IconGenerator : IIncrementalGenerator
 {
@@ -52,7 +53,7 @@ public sealed class IconGenerator : IIncrementalGenerator
                 var kebab = Path.GetFileNameWithoutExtension(text.Path);
                 var pascal = Naming.KebabToPascal(kebab);
                 var inner = SvgParser.ExtractInner(content);
-                var pack = ResolvePack(text.Path);
+                var pack = CatalogPack.FromPath(text.Path);
                 return new IconDefinition(kebab, pascal, inner, pack);
             })
             .Where(d => !string.IsNullOrEmpty(d.KebabName) && !string.IsNullOrEmpty(d.InnerMarkup))
@@ -67,14 +68,6 @@ public sealed class IconGenerator : IIncrementalGenerator
         context.RegisterSourceOutput(definitions.Combine(sidecars), (ctx, input) => EmitAll(ctx, input.Left, input.Right));
     }
 
-    private static string ResolvePack(string path)
-    {
-        var normalized = path.Replace('\\', '/');
-        if (normalized.Contains("/catalog/custom/")) return "custom";
-        if (normalized.Contains("/catalog/lucide/")) return "lucide";
-        return "lucide";
-    }
-
     private static void EmitAll(SourceProductionContext ctx, ImmutableArray<IconDefinition> defs, ImmutableArray<KeyValuePair<string, string>> sidecars)
     {
         var resolved = new Dictionary<string, IconDefinition>();
@@ -87,9 +80,10 @@ public sealed class IconGenerator : IIncrementalGenerator
                 continue;
             }
 
-            if (d.SourcePack == "custom" && existing.SourcePack != "custom")
+            if (!CatalogPack.Overrides(d.SourcePack, existing.SourcePack)) continue;
+            resolved[d.KebabName] = d;
+            if (d.SourcePack == CatalogPack.Custom && existing.SourcePack == CatalogPack.Lucide)
             {
-                resolved[d.KebabName] = d;
                 ctx.ReportDiagnostic(Diagnostic.Create(OverrideDescriptor, Location.None, d.KebabName));
             }
         }
@@ -99,7 +93,7 @@ public sealed class IconGenerator : IIncrementalGenerator
         var metaById = IconMetadataReader.ReadCatalog(sidecars);
         var aliases = IconAliases.Resolve(ordered
             .Select(d => metaById.TryGetValue(d.KebabName, out var m)
-                ? new AliasSource(d.KebabName, d.PascalName, m.Aliases, m.DeprecatedAliases)
+                ? new AliasSource(d.KebabName, d.PascalName, m.Aliases, m.DeprecatedAliases, d.Retired)
                 : new AliasSource(d.KebabName, d.PascalName, new string[0], new string[0])));
 
         // Hint names use the kebab id: they're compared ignoring case, and letter-s and letters differ only by case.
@@ -133,6 +127,9 @@ public sealed class IconGenerator : IIncrementalGenerator
         alias.Deprecated
             ? $"[global::System.Obsolete(\"{IconAliases.ObsoleteMessage(alias, replacement)}\")]\n"
             : string.Empty;
+
+    private static string ObsoleteAttribute(IconDefinition d) =>
+        d.Retired ? $"[global::System.Obsolete(\"{CatalogPack.RetiredMessage(d.KebabName)}\")]\n" : string.Empty;
 
     private static string EmitAliasComponents(IReadOnlyList<IconAlias> aliases)
     {
@@ -180,8 +177,8 @@ public sealed class IconGenerator : IIncrementalGenerator
 
             namespace {{IconsNamespace}};
 
-            /// <summary>Icon <c>{{d.KebabName}}</c> (source: {{d.SourcePack}}).</summary>
-            public sealed class {{d.PascalName}} : global::ShellIcons.IconCore
+            /// <summary>Icon <c>{{d.KebabName}}</c> (source: {{CatalogPack.Source(d.SourcePack)}}).</summary>
+            {{ObsoleteAttribute(d)}}public sealed class {{d.PascalName}} : global::ShellIcons.IconCore
             {
                 internal static string SvgMarkup => {{innerLiteral}};
 
@@ -214,7 +211,8 @@ public sealed class IconGenerator : IIncrementalGenerator
             }
 
             sb.AppendLine();
-            sb.AppendLine($"/// <summary>Icon <c>{d.KebabName}</c> (source: {d.SourcePack}). Suffixed alias of <see cref=\"global::{IconsNamespace}.{d.PascalName}\"/>.</summary>");
+            sb.AppendLine($"/// <summary>Icon <c>{d.KebabName}</c> (source: {CatalogPack.Source(d.SourcePack)}). Suffixed alias of <see cref=\"global::{IconsNamespace}.{d.PascalName}\"/>.</summary>");
+            sb.Append(ObsoleteAttribute(d));
             EmitIconClass(sb, suffixed, d.KebabName, d.PascalName);
         }
 
@@ -313,7 +311,8 @@ public sealed class IconGenerator : IIncrementalGenerator
             var d = defs[i];
             var typeRef = $"global::{IconsNamespace}.{d.PascalName}";
             sb.AppendLine();
-            sb.AppendLine($"    /// <summary>Renders the <c>{d.KebabName}</c> icon (source: {d.SourcePack}).</summary>");
+            sb.AppendLine($"    /// <summary>Renders the <c>{d.KebabName}</c> icon (source: {CatalogPack.Source(d.SourcePack)}).</summary>");
+            if (d.Retired) sb.Append("    ").Append(ObsoleteAttribute(d));
             sb.AppendLine($"    public static RenderFragment {d.PascalName}(string size = \"24\", double strokeWidth = 2, bool absoluteStroke = false, string? cssClass = null, string? title = null, global::System.Collections.Generic.IReadOnlyDictionary<string, object>? additionalAttributes = null) =>");
             sb.AppendLine($"        global::ShellIcons.IconFragment.Create<{typeRef}>(size, strokeWidth, absoluteStroke, cssClass, title, additionalAttributes);");
         }

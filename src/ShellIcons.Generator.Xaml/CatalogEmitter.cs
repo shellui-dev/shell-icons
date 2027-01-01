@@ -25,7 +25,12 @@ internal static class CatalogEmitter
         sb.AppendLine("    None = 0,");
         foreach (var icon in icons)
         {
-            sb.AppendLine($"    /// <summary><c>{icon.Kebab}</c> ({icon.Pack}).</summary>");
+            sb.AppendLine($"    /// <summary><c>{icon.Kebab}</c> ({CatalogPack.Source(icon.Pack)}).</summary>");
+            if (icon.Retired)
+            {
+                sb.AppendLine($"    [global::System.Obsolete({Literal(CatalogPack.RetiredMessage(icon.Kebab))})]");
+                sb.AppendLine("    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]");
+            }
             sb.AppendLine($"    {icon.Pascal} = {StableValue.Of(icon.Pascal)},");
         }
         foreach (var a in aliases)
@@ -75,9 +80,9 @@ internal static class CatalogEmitter
         var cases = new StringBuilder();
         foreach (var icon in icons)
         {
-            cases.Append($"        IconName.{icon.Pascal} => new IconInfo(IconName.{icon.Pascal}, {Literal(icon.Kebab)}, {Literal(icon.Pack)}, ");
+            cases.Append($"        IconName.{icon.Pascal} => new IconInfo(IconName.{icon.Pascal}, {Literal(icon.Kebab)}, {Literal(CatalogPack.Source(icon.Pack))}, ");
             cases.Append(Array(icon.Meta.Tags)).Append(", ").Append(Array(icon.Meta.Categories)).Append(", ").Append(Array(icon.Meta.Aliases));
-            cases.AppendLine("),");
+            cases.AppendLine(icon.Retired ? ") { IsRetired = true }," : "),");
         }
         foreach (var a in aliases)
             cases.AppendLine($"        IconName.{a.Pascal} => Create(IconName.{a.TargetPascal}),");
@@ -114,7 +119,11 @@ internal static class CatalogEmitter
                 string Source,
                 IReadOnlyList<string> Tags,
                 IReadOnlyList<string> Categories,
-                IReadOnlyList<string> Aliases);
+                IReadOnlyList<string> Aliases)
+            {
+                /// <summary>Lucide removed this icon. It still renders, but the next major version of ShellIcons drops it, so icon pickers should leave it out.</summary>
+                public bool IsRetired { get; init; }
+            }
 
             /// <summary>Maps ids, names and Lucide aliases to <see cref="IconName"/>, with tags and search. Former names resolve to the current icon.</summary>
             public static class IconCatalog
@@ -214,7 +223,8 @@ internal static class CatalogEmitter
         var sb = Header();
         sb.AppendLine($"namespace {ns}.Icons;");
         sb.AppendLine();
-        sb.AppendLine($"/// <summary>Icon <c>{icon.Kebab}</c> ({icon.Pack}). Carries its own path data, so unused icons are trimmed.</summary>");
+        sb.AppendLine($"/// <summary>Icon <c>{icon.Kebab}</c> ({CatalogPack.Source(icon.Pack)}). Carries its own path data, so unused icons are trimmed.</summary>");
+        if (icon.Retired) sb.AppendLine($"[global::System.Obsolete({Literal(CatalogPack.RetiredMessage(icon.Kebab))})]");
         sb.AppendLine($"public sealed class {icon.Pascal} : global::{ns}.IconView");
         sb.AppendLine("{");
         // Properties, not constants: a constant is stored a second time as the field's value.
