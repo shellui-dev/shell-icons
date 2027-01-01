@@ -42,6 +42,8 @@ jobs:
         run: |
           dotnet pack src/ShellIcons.Blazor/ShellIcons.Blazor.csproj --configuration Release --no-build --output nupkgs
           dotnet pack src/ShellIcons.Avalonia/ShellIcons.Avalonia.csproj --configuration Release --no-build --output nupkgs
+          dotnet pack src/ShellIcons.Phosphor.Blazor/ShellIcons.Phosphor.Blazor.csproj --configuration Release --no-build --output nupkgs
+          dotnet pack src/ShellIcons.Phosphor.Avalonia/ShellIcons.Phosphor.Avalonia.csproj --configuration Release --no-build --output nupkgs
         env:
           ContinuousIntegrationBuild: true
 
@@ -112,6 +114,8 @@ jobs:
         run: dotnet test ShellIcons.Maui.slnx --configuration Release --no-build --verbosity normal
 
       - name: Smoke pack
-        run: dotnet pack src/ShellIcons.Maui/ShellIcons.Maui.csproj --configuration Release --no-build --output nupkgs
+        run: |
+          dotnet pack src/ShellIcons.Maui/ShellIcons.Maui.csproj --configuration Release --no-build --output nupkgs
+          dotnet pack src/ShellIcons.Phosphor.Maui/ShellIcons.Phosphor.Maui.csproj --configuration Release --no-build --output nupkgs
         env:
           ContinuousIntegrationBuild: true
