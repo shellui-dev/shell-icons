@@ -74,6 +74,24 @@
                     <Label x:Name="TapLabel" AutomationId="TapLabel" Text="Not tapped" TextColor="{DynamicResource TextColor}" VerticalOptions="Center" />
                 </HorizontalStackLayout>
             </Border>
+
+            <Label Text="Phosphor: thin, light, regular, bold, fill, duotone" TextColor="Gray" />
+            <HorizontalStackLayout Spacing="10">
+                <icons:PhHeart Size="40" Weight="Thin" Color="{DynamicResource IconColor}" />
+                <icons:PhHeart Size="40" Weight="Light" Color="{DynamicResource IconColor}" />
+                <icons:PhHeart Size="40" Color="{DynamicResource IconColor}" />
+                <icons:PhHeart Size="40" Weight="Bold" Color="{DynamicResource IconColor}" />
+                <icons:PhHeart Size="40" Weight="Fill" Color="Crimson" />
+                <icons:PhHeart Size="40" Weight="Duotone" Color="Crimson" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout Spacing="10">
+                <icons:PhosphorIcon Name="Gear" Size="40" Weight="Duotone" Color="RoyalBlue" />
+                <icons:PhosphorIcon Name="Camera" Size="40" Weight="Duotone" Color="RoyalBlue" />
+                <icons:PhosphorIcon Name="Rocket" Size="40" Weight="Fill" />
+                <icons:PhosphorIcon Name="Fingerprint" Size="24" />
+                <icons:PhosphorIcon Name="GithubLogo" Size="24" />
+                <icons:PhosphorIcon Name="ChartPieSlice" Size="16" />
+            </HorizontalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ShellIcons.Blazor\ShellIcons.Blazor.csproj" />
+    <ProjectReference Include="..\..\src\ShellIcons.Phosphor.Blazor\ShellIcons.Phosphor.Blazor.csproj" />
   </ItemGroup>
 
 </Project>

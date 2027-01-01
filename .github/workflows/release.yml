@@ -65,7 +65,7 @@ jobs:
 
       - name: Pack
         run: |
-          for project in ShellIcons.Blazor ShellIcons.Maui ShellIcons.Avalonia; do
+          for project in ShellIcons.Blazor ShellIcons.Maui ShellIcons.Avalonia ShellIcons.Phosphor.Blazor ShellIcons.Phosphor.Maui ShellIcons.Phosphor.Avalonia; do
             dotnet pack "src/$project/$project.csproj" --configuration Release --no-build --output nupkgs
           done
         env:
@@ -101,7 +101,7 @@ jobs:
         if: github.event_name == 'push' || inputs.dry_run == false
         run: |
           version=$(grep -oE '<Version>[^<]+' Directory.Build.props | head -1 | sed 's/<Version>//')
-          for pkg in ShellIcons.Blazor ShellIcons.Maui ShellIcons.Avalonia; do
+          for pkg in ShellIcons.Blazor ShellIcons.Maui ShellIcons.Avalonia ShellIcons.Phosphor.Blazor ShellIcons.Phosphor.Maui ShellIcons.Phosphor.Avalonia; do
             lower=$(echo "$pkg" | tr '[:upper:]' '[:lower:]')
             existing=$(curl -sf "https://api.nuget.org/v3-flatcontainer/${lower}/index.json" 2>/dev/null | grep -oE '"[^"]*"' | tr -d '"' || echo "")
             if echo "$existing" | grep -Fxq "$version"; then

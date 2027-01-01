@@ -7,6 +7,8 @@ on:
     paths:
       - 'src/ShellIcons.Maui/**'
       - 'src/ShellIcons.Generator.Xaml/**'
+      - 'src/ShellIcons.Phosphor.Maui/**'
+      - 'src/ShellIcons.Generator.Phosphor/**'
       - 'samples/ShellIcons.Maui.Check/**'
       - '.github/workflows/maui-ios.yml'
   workflow_dispatch:

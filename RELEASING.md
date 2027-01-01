@@ -1,10 +1,10 @@
 # Releasing ShellIcons
 
-How to ship a new version of `ShellIcons.Blazor`, `ShellIcons.Maui` and `ShellIcons.Avalonia` to NuGet.org and create the matching GitHub Release.
+How to ship a new version of the ShellIcons packages (`ShellIcons.Blazor`, `.Maui` and `.Avalonia`, and `ShellIcons.Phosphor.Blazor`, `.Maui` and `.Avalonia`) to NuGet.org and create the matching GitHub Release.
 
 **Who can release:** anyone who can approve the `release` environment on GitHub. Contributors without that access open a PR; a maintainer does the release.
 
-**What's released:** all three packages, at the one version in `Directory.Build.props`. `release.yml` runs on `windows-latest` and installs the MAUI workload, because `ShellIcons.Maui` builds for Android, iOS, Mac Catalyst and Windows. The docs site isn't part of a release: it lives in [shellui-dev/shell-icons-docs](https://github.com/shellui-dev/shell-icons-docs) and uses the published packages, so bump `ShellIcons.Blazor` there after a release.
+**What's released:** all six packages, at the one version in `Directory.Build.props`. `release.yml` runs on `windows-latest` and installs the MAUI workload, because `ShellIcons.Maui` builds for Android, iOS, Mac Catalyst and Windows. The docs site isn't part of a release: it lives in [shellui-dev/shell-icons-docs](https://github.com/shellui-dev/shell-icons-docs) and uses the published packages, so bump `ShellIcons.Blazor` there after a release.
 
 Publishing uses **NuGet Trusted Publishing** — GitHub Actions authenticates via OIDC and gets a short-lived (~1 hour) API key per run. No long-lived key lives in the repo.
 
@@ -97,6 +97,7 @@ dotnet test ShellIcons.Maui.slnx --configuration Release
 dotnet pack src/ShellIcons.Blazor/ShellIcons.Blazor.csproj --configuration Release --output nupkgs
 dotnet pack src/ShellIcons.Maui/ShellIcons.Maui.csproj --configuration Release --output nupkgs
 dotnet pack src/ShellIcons.Avalonia/ShellIcons.Avalonia.csproj --configuration Release --output nupkgs
+# and the same for src/ShellIcons.Phosphor.Blazor, .Maui and .Avalonia
 ```
 
 Should produce a `.nupkg` and `.snupkg` for each package. The MAUI steps need `dotnet workload install maui` (Windows or macOS).
@@ -125,6 +126,8 @@ Pushing the tag triggers `.github/workflows/release.yml`. Because of the `releas
 ### 7. Move the API baseline
 
 Once the packages are on NuGet, set `PackageValidationBaselineVersion` in [`Directory.Build.props`](Directory.Build.props) to the version you just released and delete any `CompatibilitySuppressions.xml` files and `CP…` codes under `NoWarn` there: the breaks they recorded are now part of the baseline. Do it in its own PR, so later changes are checked against what users actually have.
+
+The Phosphor packages have no published version to compare with until their first release. In the baseline PR after it, add `<EnablePackageValidation>true</EnablePackageValidation>` to their three project files.
 
 ## What the workflow does, step by step
 

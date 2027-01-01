@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- The same naming and path rules as the Lucide generators. -->
+  <ItemGroup>
+    <Compile Include="..\ShellIcons.Generator\Naming.cs" Link="Shared\Naming.cs" />
+    <Compile Include="..\ShellIcons.Generator.Xaml\PathNormalizer.cs" Link="Shared\PathNormalizer.cs" />
+    <Compile Include="..\ShellIcons.Generator.Xaml\StableValue.cs" Link="Shared\StableValue.cs" />
+  </ItemGroup>
+
+</Project>

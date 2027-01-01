@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>ShellIcons.Phosphor.Avalonia</RootNamespace>
+    <ShellIconsTarget>Avalonia</ShellIconsTarget>
+    <IsTrimmable>true</IsTrimmable>
+
+    <IsPackable>true</IsPackable>
+    <PackageId>ShellIcons.Phosphor.Avalonia</PackageId>
+    <Description>Phosphor icons for Avalonia: 1,512 icons in six weights (thin, light, regular, bold, fill, duotone), drawn straight to the DrawingContext. Typed controls, no icon font, no runtime SVG parsing.</Description>
+    <PackageTags>avalonia;icons;svg;phosphor;duotone;xaml;shellui</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ShellIcons.Generator.Phosphor\ShellIcons.Generator.Phosphor.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <CompilerVisibleProperty Include="ShellIconsTarget" />
+    <AdditionalFiles Include="..\..\catalog\phosphor\*.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ShellIcons.Avalonia.Tests" />
+  </ItemGroup>
+
+</Project>

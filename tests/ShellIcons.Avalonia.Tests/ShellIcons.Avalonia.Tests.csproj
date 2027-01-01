@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ShellIcons.Avalonia\ShellIcons.Avalonia.csproj" />
+    <ProjectReference Include="..\..\src\ShellIcons.Phosphor.Avalonia\ShellIcons.Phosphor.Avalonia.csproj" />
   </ItemGroup>
 
 </Project>

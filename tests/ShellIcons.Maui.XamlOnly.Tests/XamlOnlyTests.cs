@@ -14,7 +14,7 @@ public class XamlOnlyTests
     // Release builds compile XAML. Without the reference, the build fails with "Cannot resolve type".
     [Fact]
     public void CompiledXaml_FindsIcons() =>
-        Assert.Equal("ShellIcons.Maui.Icons.House", new CompiledPage().Content.GetType().FullName);
+        AssertIcons(new CompiledPage());
 
     // Debug builds read XAML at runtime. Without the reference, the app crashes when the page opens.
     [Fact]
@@ -22,9 +22,17 @@ public class XamlOnlyTests
     {
         var view = new ContentView().LoadFromXaml("""
             <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:icons="https://shellicons.dev/maui">
-                <icons:House />
+                <HorizontalStackLayout>
+                    <icons:House />
+                    <icons:PhHouse />
+                </HorizontalStackLayout>
             </ContentView>
             """);
-        Assert.Equal("ShellIcons.Maui.Icons.House", view.Content.GetType().FullName);
+        AssertIcons(view);
     }
+
+    private static void AssertIcons(ContentView view) =>
+        Assert.Equal(
+            ["ShellIcons.Maui.Icons.House", "ShellIcons.Phosphor.Maui.PhHouse"],
+            ((HorizontalStackLayout)view.Content).Children.Select(i => i.GetType().FullName!));
 }

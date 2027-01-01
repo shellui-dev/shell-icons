@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net9.0</TargetFrameworks>
+    <RootNamespace>ShellIcons.Phosphor</RootNamespace>
+    <ShellIconsTarget>Blazor</ShellIconsTarget>
+    <IsTrimmable>true</IsTrimmable>
+
+    <IsPackable>true</IsPackable>
+    <PackageId>ShellIcons.Phosphor.Blazor</PackageId>
+    <Description>Phosphor icons for Blazor: 1,512 icons in six weights (thin, light, regular, bold, fill, duotone) as typed, tree-shakeable SVG components. Works with ShellIcons.Blazor. Zero JS, zero CSS.</Description>
+    <PackageTags>blazor;icons;svg;phosphor;duotone;razor;shellui</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ShellIcons.Blazor\ShellIcons.Blazor.csproj" />
+    <ProjectReference Include="..\ShellIcons.Generator.Phosphor\ShellIcons.Generator.Phosphor.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <CompilerVisibleProperty Include="ShellIconsTarget" />
+    <AdditionalFiles Include="..\..\catalog\phosphor\*.txt" />
+  </ItemGroup>
+
+</Project>

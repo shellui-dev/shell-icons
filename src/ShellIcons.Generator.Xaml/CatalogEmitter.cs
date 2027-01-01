@@ -12,16 +12,6 @@ namespace ShellIcons.Generator.Xaml;
    straight from IconView. */
 internal static class CatalogEmitter
 {
-    /* FNV-1a of the member name. Compilers copy enum values into the calling assembly, so numbering icons
-       in order would make a library built against one version show other icons with the next. Two names
-       with the same value fail the build (duplicate switch cases). */
-    internal static int StableValue(string name)
-    {
-        var hash = 2166136261u;
-        foreach (var c in name) hash = unchecked((hash ^ c) * 16777619u);
-        return (int)(hash & 0x7FFFFFFF);
-    }
-
     public static string Enum(string ns, XamlIcon[] icons, IReadOnlyList<IconAlias> aliases)
     {
         var sb = Header();
@@ -36,7 +26,7 @@ internal static class CatalogEmitter
         foreach (var icon in icons)
         {
             sb.AppendLine($"    /// <summary><c>{icon.Kebab}</c> ({icon.Pack}).</summary>");
-            sb.AppendLine($"    {icon.Pascal} = {StableValue(icon.Pascal)},");
+            sb.AppendLine($"    {icon.Pascal} = {StableValue.Of(icon.Pascal)},");
         }
         foreach (var a in aliases)
         {
@@ -46,7 +36,7 @@ internal static class CatalogEmitter
                 sb.AppendLine($"    [global::System.Obsolete(\"{IconAliases.ObsoleteMessage(a, "IconName." + a.TargetPascal)}\")]");
                 sb.AppendLine("    [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]");
             }
-            sb.AppendLine($"    {a.Pascal} = {StableValue(a.Pascal)},");
+            sb.AppendLine($"    {a.Pascal} = {StableValue.Of(a.Pascal)},");
         }
         sb.AppendLine("}");
         return sb.ToString();

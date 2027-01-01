@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\ShellIcons.Maui\ShellIcons.Maui.csproj" />
+    <ProjectReference Include="..\..\src\ShellIcons.Phosphor.Maui\ShellIcons.Phosphor.Maui.csproj" />
   </ItemGroup>
 
 </Project>
