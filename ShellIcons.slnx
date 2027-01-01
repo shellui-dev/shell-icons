@@ -6,6 +6,7 @@
   </Configurations>
   <Folder Name="/src/">
     <Project Path="src/ShellIcons.Avalonia/ShellIcons.Avalonia.csproj" />
+    <Project Path="src/ShellIcons.Blazor.Analyzers/ShellIcons.Blazor.Analyzers.csproj" />
     <Project Path="src/ShellIcons.Blazor/ShellIcons.Blazor.csproj" />
     <Project Path="src/ShellIcons.Generator.Xaml/ShellIcons.Generator.Xaml.csproj" />
     <Project Path="src/ShellIcons.Generator/ShellIcons.Generator.csproj" />
@@ -15,6 +16,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ShellIcons.Avalonia.Tests/ShellIcons.Avalonia.Tests.csproj" />
+    <Project Path="tests/ShellIcons.Blazor.Analyzers.Tests/ShellIcons.Blazor.Analyzers.Tests.csproj" />
     <Project Path="tests/ShellIcons.Blazor.Tests/ShellIcons.Blazor.Tests.csproj" />
     <Project Path="tests/ShellIcons.Generator.Tests/ShellIcons.Generator.Tests.csproj" />
   </Folder>

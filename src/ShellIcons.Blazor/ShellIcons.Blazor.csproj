@@ -31,6 +31,13 @@
                       ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <!-- Checks <ShellIcon Name="…"> in the app's .razor files; ships inside the package. -->
+  <ItemGroup>
+    <ProjectReference Include="..\ShellIcons.Blazor.Analyzers\ShellIcons.Blazor.Analyzers.csproj" ReferenceOutputAssembly="false" />
+    <None Include="..\ShellIcons.Blazor.Analyzers\bin\$(Configuration)\netstandard2.0\ShellIcons.Blazor.Analyzers.dll"
+          Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- The .json sidecars feed IconCatalog and list each icon's former names, which stay usable as aliases. -->
     <AdditionalFiles Include="..\..\catalog\lucide\icons\*.svg;..\..\catalog\lucide\icons\*.json;..\..\catalog\lucide\groups\*.json" />
