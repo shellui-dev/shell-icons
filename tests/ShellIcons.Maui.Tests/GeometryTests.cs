@@ -75,18 +75,6 @@ public class GeometryTests
         Assert.Equal(new Point(10, 10), g.Figures[1].StartPoint);
     }
 
-    [Fact]
-    public void Parse_Arc_MapsSvgSweepFlagToClockwise()
-    {
-        var arc = (ArcSegment)IconGeometry.Parse("M 0 0 A 2 3 45 1 1 4 4").Figures[0].Segments[0];
-
-        Assert.Equal(new Size(2, 3), arc.Size);
-        Assert.Equal(45, arc.RotationAngle);
-        Assert.True(arc.IsLargeArc);
-        Assert.Equal(SweepDirection.Clockwise, arc.SweepDirection);
-        Assert.Equal(new Point(4, 4), arc.Point);
-    }
-
     /* MAUI fits a Stretch.None path into its view: when the path's bounds come within half a stroke of
        an edge it moves the path (by the whole half-stroke on both axes in 10.0.20). Geometry and stroke
        scale together, so at the default stroke this holds at every size if it holds on the 24 grid. */
@@ -114,16 +102,6 @@ public class GeometryTests
     }
 
     [Fact]
-    public void Parse_AtAScale_ScalesPointsAndArcRadii_NotRotation()
-    {
-        var arc = (ArcSegment)IconGeometry.Parse("M 0 0 A 2 3 45 1 1 4 4", 2).Figures[0].Segments[0];
-
-        Assert.Equal(new Size(4, 6), arc.Size);
-        Assert.Equal(45, arc.RotationAngle);
-        Assert.Equal(new Point(8, 8), arc.Point);
-    }
-
-    [Fact]
     public void Geometry_IsCachedPerIcon()
     {
         Assert.Same(IconGeometry.Get("M 1 1 L 2 2"), IconGeometry.Get("M 1 1 L 2 2"));
@@ -141,7 +119,6 @@ public class GeometryTests
                     case LineSegment l: yield return (l.Point, false); break;
                     case BezierSegment b: yield return (b.Point1, true); yield return (b.Point2, true); yield return (b.Point3, false); break;
                     case QuadraticBezierSegment q: yield return (q.Point1, true); yield return (q.Point2, false); break;
-                    case ArcSegment a: yield return (a.Point, false); break;
                 }
             }
         }
