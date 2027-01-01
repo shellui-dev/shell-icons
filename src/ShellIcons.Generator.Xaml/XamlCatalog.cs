@@ -29,6 +29,7 @@ internal sealed class XamlIcon
     public string Kebab { get; }
     public string Pascal { get; }
     public string Pack { get; }
+    public bool Retired => Pack == CatalogPack.Retired;
     public XamlIconShapes Shapes { get; }
     public IconMetadata Meta { get; }
 }
@@ -85,7 +86,7 @@ internal static class XamlCatalog
                 continue;
             }
 
-            var pack = ResolvePack(f.Path);
+            var pack = CatalogPack.FromPath(f.Path);
             var shapes = SvgShapeReader.Read(f.Content);
 
             if (shapes.Unsupported.Count > 0)
@@ -107,10 +108,11 @@ internal static class XamlCatalog
             {
                 resolved[kebab] = icon;
             }
-            else if (pack == "custom" && existing.Pack != "custom")
+            else if (CatalogPack.Overrides(pack, existing.Pack))
             {
                 resolved[kebab] = icon;
-                ctx.ReportDiagnostic(Diagnostic.Create(OverrideDescriptor, Location.None, kebab));
+                if (pack == CatalogPack.Custom && existing.Pack == CatalogPack.Lucide)
+                    ctx.ReportDiagnostic(Diagnostic.Create(OverrideDescriptor, Location.None, kebab));
             }
         }
 
@@ -119,8 +121,5 @@ internal static class XamlCatalog
 
     /// <summary>Former names that get their own enum member and control (<c>Trash2</c> → <c>Trash</c>).</summary>
     public static IReadOnlyList<IconAlias> Aliases(XamlIcon[] icons) =>
-        IconAliases.Resolve(icons.Select(i => new AliasSource(i.Kebab, i.Pascal, i.Meta.Aliases, i.Meta.DeprecatedAliases)), new[] { "None" });
-
-    private static string ResolvePack(string path) =>
-        path.Replace('\\', '/').Contains("/catalog/custom/") ? "custom" : "lucide";
+        IconAliases.Resolve(icons.Select(i => new AliasSource(i.Kebab, i.Pascal, i.Meta.Aliases, i.Meta.DeprecatedAliases, i.Retired)), new[] { "None" });
 }

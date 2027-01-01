@@ -16,5 +16,8 @@ internal sealed class IconDefinition
     public string KebabName { get; }     // "chevron-right"
     public string PascalName { get; }    // "ChevronRight"
     public string InnerMarkup { get; }   // "<path d=\"m9 18 6-6-6-6\"/>"
-    public string SourcePack { get; }    // "lucide" or "custom"
+    public string SourcePack { get; }    // "lucide", "custom" or "retired"
+
+    // Lucide removed it; kept, with a warning, until our next major version.
+    public bool Retired => SourcePack == CatalogPack.Retired;
 }

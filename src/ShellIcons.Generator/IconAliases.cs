@@ -7,13 +7,14 @@ namespace ShellIcons.Generator;
 /// <summary>Another name for an icon, usually the name it had before Lucide renamed it.</summary>
 internal sealed class IconAlias
 {
-    public IconAlias(string kebab, string pascal, string targetKebab, string targetPascal, bool deprecated)
+    public IconAlias(string kebab, string pascal, string targetKebab, string targetPascal, bool deprecated, bool targetRetired)
     {
         Kebab = kebab;
         Pascal = pascal;
         TargetKebab = targetKebab;
         TargetPascal = targetPascal;
         Deprecated = deprecated;
+        TargetRetired = targetRetired;
     }
 
     public string Kebab { get; }        // "trash-2"
@@ -21,23 +22,26 @@ internal sealed class IconAlias
     public string TargetKebab { get; }  // "trash"
     public string TargetPascal { get; } // "Trash"
     public bool Deprecated { get; }
+    public bool TargetRetired { get; }
 }
 
 /// <summary>An icon's own names plus the aliases its metadata lists.</summary>
 internal sealed class AliasSource
 {
-    public AliasSource(string kebab, string pascal, IReadOnlyList<string> aliases, IReadOnlyCollection<string> deprecated)
+    public AliasSource(string kebab, string pascal, IReadOnlyList<string> aliases, IReadOnlyCollection<string> deprecated, bool retired = false)
     {
         Kebab = kebab;
         Pascal = pascal;
         Aliases = aliases;
         Deprecated = deprecated;
+        Retired = retired;
     }
 
     public string Kebab { get; }
     public string Pascal { get; }
     public IReadOnlyList<string> Aliases { get; }
     public IReadOnlyCollection<string> Deprecated { get; }
+    public bool Retired { get; }
 }
 
 internal static class IconAliases
@@ -62,7 +66,7 @@ internal static class IconAliases
                 if (pascal.Length == 0 || !char.IsLetter(pascal[0])) continue;
                 if (takenIds.Contains(alias) || !taken.Add(pascal)) continue;
 
-                result.Add(new IconAlias(alias, pascal, icon.Kebab, icon.Pascal, deprecated.Contains(alias)));
+                result.Add(new IconAlias(alias, pascal, icon.Kebab, icon.Pascal, icon.Retired || deprecated.Contains(alias), icon.Retired));
             }
         }
 
@@ -71,5 +75,7 @@ internal static class IconAliases
 
     /// <summary>The <c>[Obsolete]</c> message for a renamed icon: <c>Lucide renamed 'trash-2' to 'trash'. Use Trash.</c></summary>
     public static string ObsoleteMessage(IconAlias alias, string replacement) =>
-        $"Lucide renamed '{alias.Kebab}' to '{alias.TargetKebab}'. Use {replacement}.";
+        alias.TargetRetired
+            ? CatalogPack.RetiredMessage(alias.TargetKebab)
+            : $"Lucide renamed '{alias.Kebab}' to '{alias.TargetKebab}'. Use {replacement}.";
 }

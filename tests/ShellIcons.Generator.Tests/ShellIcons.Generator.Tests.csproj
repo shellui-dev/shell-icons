@@ -7,10 +7,13 @@
     <IsPackable>false</IsPackable>
     <RootNamespace>ShellIcons.Generator.Tests</RootNamespace>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Analyzer-project rules, reported for the linked generator source. -->
+    <NoWarn>$(NoWarn);RS1019;RS1036;RS2008</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.2" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
@@ -20,14 +23,16 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
-  <!-- Links the generators' pure functions; the analyzer projects themselves aren't referenced. -->
+  <!-- Links the generators' source; the analyzer projects themselves aren't referenced. -->
   <ItemGroup>
-    <Compile Include="..\..\src\ShellIcons.Generator\SvgParser.cs" LinkBase="Generator" />
-    <Compile Include="..\..\src\ShellIcons.Generator\Naming.cs" LinkBase="Generator" />
-    <Compile Include="..\..\src\ShellIcons.Generator\IconAliases.cs" LinkBase="Generator" />
-    <Compile Include="..\..\src\ShellIcons.Generator.Xaml\PathNormalizer.cs" LinkBase="Generator.Xaml" />
-    <Compile Include="..\..\src\ShellIcons.Generator.Xaml\SvgShapeReader.cs" LinkBase="Generator.Xaml" />
-    <Compile Include="..\..\src\ShellIcons.Generator.Xaml\IconMetadataReader.cs" LinkBase="Generator.Xaml" />
+    <Compile Include="..\..\src\ShellIcons.Generator\*.cs" LinkBase="Generator" />
+    <Compile Include="..\..\src\ShellIcons.Generator.Xaml\*.cs" LinkBase="Generator.Xaml" />
+  </ItemGroup>
+
+  <!-- To compile what the Blazor generator emits. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <EmbeddedResource Include="..\..\src\ShellIcons.Blazor\*.cs" LogicalName="Blazor/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

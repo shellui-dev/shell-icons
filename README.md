@@ -101,6 +101,7 @@ shell-icons/
 ├── catalog/
 │   ├── lucide/icons/          vendored Lucide SVGs (populated by sync-lucide.ps1)
 │   ├── phosphor/              vendored Phosphor icons, one file per weight (sync-phosphor.ps1)
+│   ├── retired/               icons Lucide removed, kept until the next major version
 │   └── custom/                repo-owned SVGs, drop-in
 │       ├── README.md          drop-in contract
 │       └── icons/
@@ -142,6 +143,7 @@ The docs site, [shellicons.shellui.dev](https://shellicons.shellui.dev), lives i
 ./scripts/sync-phosphor.ps1                  # pinned version
 ./scripts/sync-phosphor.ps1 -Version 2.1.1   # bump + repin
 ```
+Icons the new version no longer has move to [catalog/retired](catalog/retired/README.md) and keep working, with a warning, until our next major version.
 
 ## Adding custom icons
 
