@@ -6,6 +6,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 
 ## [Unreleased]
 
+### Fixed
+
+- **MAUI: icons with tiny arcs were blank on Android.** At size 24 this hit 104 icons, `activity` and `camera-off` among them, and at size 16 it hit 280. MAUI turns very short arcs into invalid points, and Android then skips the whole path. `ShellIcons.Maui` now draws arcs as curves, so every icon shows at every size.
+
 ## [0.4.0-beta.1] — 2026-12-25
 
 The catalog moves from Lucide 1.66.0 to **Lucide 1.96.0**: 2,212 icons, 197 of them new. Every icon name that worked in 0.3.0-alpha still works.

@@ -5,6 +5,7 @@ A one-page MAUI app for checking `ShellIcons.Maui` on a phone, emulator or simul
 The page covers:
 
 - sizes 16, 24 and 48, and fine detail (`Fingerprint`, `Settings`) at 16
+- seven icons with tiny arcs, which Android used to leave blank
 - icon color from a `DynamicResource`, swapped when the system theme changes
 - the dispatcher, fixed colors, arcs and filled shapes
 - former names (`Trash2`, `Filter`, `CircleHelp`)
