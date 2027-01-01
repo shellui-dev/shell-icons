@@ -1,1 +1,2 @@
 *.sh text eol=lf
+catalog/phosphor/*.txt text eol=lf
