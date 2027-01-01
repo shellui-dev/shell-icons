@@ -1,6 +1,6 @@
 # ShellIcons.Maui check app
 
-A one-page MAUI app for checking `ShellIcons.Maui` on a phone, emulator or simulator ([#4](https://github.com/shellui-dev/shell-icons/issues/4)). It references the package project, so it shows the current source.
+A one-page MAUI app for checking `ShellIcons.Maui` and `ShellIcons.Phosphor.Maui` on a phone, emulator or simulator ([#4](https://github.com/shellui-dev/shell-icons/issues/4)). It references the package projects, so it shows the current source.
 
 The page covers:
 
@@ -10,6 +10,7 @@ The page covers:
 - the dispatcher, fixed colors, arcs and filled shapes
 - former names (`Trash2`, `Filter`, `CircleHelp`)
 - stroke bounds at 64 px
+- Phosphor icons in all six weights, below the tap target
 - a tap on an icon inside a `Border` with a `TapGestureRecognizer`: the label changes to "Tapped 1"
 
 ## iOS Simulator

@@ -25,9 +25,11 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\ShellIcons.Maui\ShellIcons.Maui.csproj" />
+		<ProjectReference Include="..\..\src\ShellIcons.Phosphor.Maui\ShellIcons.Phosphor.Maui.csproj" />
 	</ItemGroup>
 
 	<!-- NuGet imports this for apps that install the package. -->
 	<Import Project="..\..\src\ShellIcons.Maui\buildTransitive\ShellIcons.Maui.targets" />
+	<Import Project="..\..\src\ShellIcons.Phosphor.Maui\buildTransitive\ShellIcons.Phosphor.Maui.targets" />
 
 </Project>
