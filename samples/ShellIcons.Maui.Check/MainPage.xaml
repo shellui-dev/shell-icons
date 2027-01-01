@@ -28,6 +28,17 @@
                 <icons:Settings Size="48" Color="{DynamicResource IconColor}" />
             </HorizontalStackLayout>
 
+            <Label Text="Tiny arcs: seven icons at 24" TextColor="Gray" />
+            <HorizontalStackLayout Spacing="10">
+                <icons:Activity Color="{DynamicResource IconColor}" />
+                <icons:Ambulance Color="{DynamicResource IconColor}" />
+                <icons:Armchair Color="{DynamicResource IconColor}" />
+                <icons:Axe Color="{DynamicResource IconColor}" />
+                <icons:Bone Color="{DynamicResource IconColor}" />
+                <icons:CameraOff Color="{DynamicResource IconColor}" />
+                <icons:ChartArea Color="{DynamicResource IconColor}" />
+            </HorizontalStackLayout>
+
             <Label Text="Dispatcher, fixed colors, arcs and filled shapes" TextColor="Gray" />
             <HorizontalStackLayout Spacing="10">
                 <icons:Icon Name="CircleCheck" Size="40" Color="Green" />
