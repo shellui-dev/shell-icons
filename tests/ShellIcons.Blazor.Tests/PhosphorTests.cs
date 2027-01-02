@@ -128,6 +128,9 @@ public class PhosphorTests : IDisposable
         Assert.Equal("heart", PhosphorCatalog.Search("heart").First().Id);
         Assert.Contains("maps & travel", PhosphorCatalog.All.SelectMany(i => i.Categories));
         Assert.Throws<ArgumentException>(() => PhosphorCatalog.Get("nope"));
+        Assert.True(PhosphorCatalog.TryParse("Activity", out var id));
+        Assert.Equal("pulse", id);
+        Assert.False(PhosphorCatalog.TryParse("nope", out _));
     }
 
     private static string CatalogDir()

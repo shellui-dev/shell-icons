@@ -91,7 +91,7 @@ public abstract class PhosphorView : Control
     public static void SetWeight(Control control, PhosphorWeight weight) => control.SetValue(WeightProperty, weight);
 
     /// <summary>The icon's paths in a weight, as UTF-8: one per line, <c>~</c> before a duotone tint.</summary>
-    protected abstract ReadOnlySpan<byte> GetData(PhosphorWeight weight);
+    private protected abstract ReadOnlySpan<byte> GetData(PhosphorWeight weight);
 
     internal (Geometry Shape, bool Soft)[] Layers
     {

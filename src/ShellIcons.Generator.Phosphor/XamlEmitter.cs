@@ -12,7 +12,7 @@ internal static class XamlEmitter
     public static IEnumerable<KeyValuePair<string, string>> Emit(string ns, PhosphorIcon[] icons)
     {
         yield return new("PhosphorWeight.g.cs", SharedEmitter.Weight(ns));
-        yield return new("PhosphorCatalog.g.cs", SharedEmitter.Catalog(ns, icons));
+        yield return new("PhosphorCatalog.g.cs", SharedEmitter.Catalog(ns, icons, CatalogKeys.Enum));
         yield return new("PhosphorName.g.cs", Names(ns, icons));
         yield return new("PhosphorData.g.cs", Data(ns, icons));
         foreach (var icon in icons) yield return new($"Icons/{icon.Id}.g.cs", Control(ns, icon));
@@ -29,7 +29,7 @@ internal static class XamlEmitter
             public Ph{{icon.Pascal}}() : base(PhosphorName.{{icon.Pascal}}) { }
 
             /// <inheritdoc />
-            protected override global::System.ReadOnlySpan<byte> GetData(PhosphorWeight weight) => Data(weight);
+            private protected override global::System.ReadOnlySpan<byte> GetData(PhosphorWeight weight) => Data(weight);
         }
 
         """;

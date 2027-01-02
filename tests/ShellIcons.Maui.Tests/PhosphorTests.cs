@@ -8,6 +8,20 @@ public class PhosphorTests
 {
     private static Path[] Layers(PhosphorView icon) => ((Grid)icon.Content).Children.Cast<Path>().ToArray();
 
+    [Fact]
+    public void Catalog_GivesTheEnumNameTheControlTakes()
+    {
+        Assert.Equal(PhosphorName.Gear, PhosphorCatalog.Get(PhosphorName.Gear).Name);
+        Assert.Equal(PhosphorName.Heart, PhosphorCatalog.Search("heart").First().Name);
+        Assert.True(PhosphorCatalog.TryParse("arrow-right", out var name));
+        Assert.Equal(PhosphorName.ArrowRight, name);
+        Assert.True(PhosphorCatalog.TryParse("activity", out name));
+        Assert.Equal(PhosphorName.Pulse, name);
+        Assert.False(PhosphorCatalog.TryParse("nope", out name));
+        Assert.Equal(PhosphorName.None, name);
+        Assert.Throws<ArgumentOutOfRangeException>(() => PhosphorCatalog.Get(PhosphorName.None));
+    }
+
     [Theory]
     [InlineData(PhosphorWeight.Thin)]
     [InlineData(PhosphorWeight.Light)]
@@ -58,7 +72,7 @@ public class PhosphorTests
             var icon = new PhosphorIcon { Size = size, Weight = weight };
             foreach (var info in PhosphorCatalog.All)
             {
-                icon.Name = Enum.Parse<PhosphorName>(info.Name);
+                icon.Name = info.Name;
                 var points = Layers(icon).SelectMany(l => l.GetPath().Points);
                 if (!points.All(p => float.IsFinite(p.X) && float.IsFinite(p.Y))) broken.Add($"{info.Id} at {size}");
             }

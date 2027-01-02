@@ -12,7 +12,7 @@ internal static class BlazorEmitter
     public static IEnumerable<KeyValuePair<string, string>> Emit(PhosphorIcon[] icons)
     {
         yield return new("PhosphorWeight.g.cs", SharedEmitter.Weight(Ns));
-        yield return new("PhosphorCatalog.g.cs", SharedEmitter.Catalog(Ns, icons));
+        yield return new("PhosphorCatalog.g.cs", SharedEmitter.Catalog(Ns, icons, CatalogKeys.Id));
         yield return new("PhosphorData.g.cs", Data(icons));
         yield return new("PhIcon.g.cs", Factory(icons));
         foreach (var icon in icons) yield return new($"Icons/{icon.Id}.g.cs", Component(icon));
@@ -29,7 +29,7 @@ internal static class BlazorEmitter
             protected override string IconName => "{{icon.Id}}";
 
             /// <inheritdoc />
-            protected override global::System.ReadOnlySpan<byte> GetMarkup(PhosphorWeight weight) => Data(weight);
+            private protected override global::System.ReadOnlySpan<byte> GetMarkup(PhosphorWeight weight) => Data(weight);
         }
 
         """;
