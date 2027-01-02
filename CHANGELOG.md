@@ -1,10 +1,14 @@
 # Changelog
 
-All notable changes to the ShellIcons packages: `ShellIcons.Blazor`, `ShellIcons.Maui` and `ShellIcons.Avalonia` (the last two in preview).
+All notable changes to the ShellIcons packages: `ShellIcons.Blazor`, `ShellIcons.Maui` and `ShellIcons.Avalonia`, and the same three for Phosphor (`ShellIcons.Phosphor.*`). MAUI and Avalonia are in preview.
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.5.0-beta.1] — 2027-01-02
+
+A second icon set, **Phosphor**, and a fix for icons that were blank on Android. The Lucide icons are the same as in 0.4.0-beta.1.
 
 ### Breaking
 
