@@ -1,0 +1,48 @@
+sealed class ShellIcons.Maui.Icon : IconView
+    public Icon()
+    public IconName Name { get; set; }
+    public static BindableProperty NameProperty
+
+static class ShellIcons.Maui.IconCatalog
+    public static Boolean TryParse(String value, out IconName name)
+    public static IEnumerable<IconInfo> Search(String query)
+    public static IReadOnlyList<IconInfo> All { get; }
+    public static IconInfo Get(IconName name)
+    public static Int32 Count { get; }
+
+sealed class ShellIcons.Maui.IconInfo
+    public Boolean Equals(IconInfo other)
+    public Boolean IsRetired { get; init; }
+    public IReadOnlyList<String> Aliases { get; init; }
+    public IReadOnlyList<String> Categories { get; init; }
+    public IReadOnlyList<String> Tags { get; init; }
+    public IconInfo(IconName Name, String Id, String Source, IReadOnlyList<String> Tags, IReadOnlyList<String> Categories, IReadOnlyList<String> Aliases)
+    public IconName Name { get; init; }
+    public String Id { get; init; }
+    public String Source { get; init; }
+    public override Boolean Equals(Object obj)
+    public override Int32 GetHashCode()
+    public override String ToString()
+    public void Deconstruct(out IconName Name, out String Id, out String Source, out IReadOnlyList<String> Tags, out IReadOnlyList<String> Categories, out IReadOnlyList<String> Aliases)
+
+enum ShellIcons.Maui.IconName
+    Heart = 920649859
+    None = 0
+
+abstract class ShellIcons.Maui.IconView : ContentView
+    public Boolean AbsoluteStroke { get; set; }
+    public Color Color { get; set; }
+    public Double EffectiveStrokeThickness { get; }
+    public Double Size { get; set; }
+    public Double StrokeThickness { get; set; }
+    public IconName IconName { get; }
+    public String Title { get; set; }
+    public static BindableProperty AbsoluteStrokeProperty
+    public static BindableProperty ColorProperty
+    public static BindableProperty SizeProperty
+    public static BindableProperty StrokeThicknessProperty
+    public static BindableProperty TitleProperty
+
+sealed class ShellIcons.Maui.Icons.Heart : IconView
+    public Heart()
+

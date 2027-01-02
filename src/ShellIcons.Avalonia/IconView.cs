@@ -12,7 +12,7 @@ namespace ShellIcons.Avalonia;
 /// Base control for every icon: draws the icon's geometry on Lucide's 24×24 grid, scaled to
 /// <see cref="Size"/>. Shapes with <c>fill="currentColor"</c> are filled as well as stroked.
 /// </summary>
-public class IconView : Control
+public abstract class IconView : Control
 {
     private const double GridUnits = 24;
 
@@ -54,12 +54,12 @@ public class IconView : Control
     }
 
     /// <summary>Creates an empty icon; call <see cref="SetData"/> to give it a shape.</summary>
-    protected IconView()
+    private protected IconView()
     {
     }
 
     /// <summary>Creates an icon with fixed path data (used by the generated typed controls).</summary>
-    protected IconView(IconName iconName, string strokeData, string? fillData)
+    private protected IconView(IconName iconName, string strokeData, string? fillData)
     {
         SetData(iconName, strokeData, fillData);
     }
@@ -111,7 +111,7 @@ public class IconView : Control
     internal Geometry? FillGeometry => _fill;
 
     /// <summary>Replaces the drawn shapes.</summary>
-    protected void SetData(IconName iconName, string strokeData, string? fillData)
+    private protected void SetData(IconName iconName, string strokeData, string? fillData)
     {
         IconName = iconName;
         _stroke = IconGeometry.Get(strokeData);

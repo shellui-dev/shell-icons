@@ -22,7 +22,7 @@ public abstract class PhosphorIconBase : SvgIcon
     [CascadingParameter] private PhosphorDefaultValues? PhosphorDefaults { get; set; }
 
     /// <summary>The icon's SVG markup in a weight, as UTF-8.</summary>
-    protected abstract ReadOnlySpan<byte> GetMarkup(PhosphorWeight weight);
+    private protected abstract ReadOnlySpan<byte> GetMarkup(PhosphorWeight weight);
 
     /// <inheritdoc />
     public override Task SetParametersAsync(ParameterView parameters)

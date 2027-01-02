@@ -1,0 +1,51 @@
+sealed class ShellIcons.Phosphor.Maui.PhHeart : PhosphorView
+    public PhHeart()
+
+static class ShellIcons.Phosphor.Maui.PhosphorCatalog
+    public static Boolean TryParse(String value, out PhosphorName name)
+    public static IEnumerable<PhosphorIconInfo> Search(String query)
+    public static IReadOnlyList<PhosphorIconInfo> All { get; }
+    public static Int32 Count { get; }
+    public static PhosphorIconInfo Get(PhosphorName name)
+
+sealed class ShellIcons.Phosphor.Maui.PhosphorIcon : PhosphorView
+    public PhosphorIcon()
+    public PhosphorName Name { get; set; }
+    public static BindableProperty NameProperty
+
+sealed class ShellIcons.Phosphor.Maui.PhosphorIconInfo
+    public Boolean Equals(PhosphorIconInfo other)
+    public IReadOnlyList<String> Aliases { get; init; }
+    public IReadOnlyList<String> Categories { get; init; }
+    public IReadOnlyList<String> Tags { get; init; }
+    public PhosphorIconInfo(PhosphorName Name, String Id, IReadOnlyList<String> Tags, IReadOnlyList<String> Categories, IReadOnlyList<String> Aliases)
+    public PhosphorName Name { get; init; }
+    public String Id { get; init; }
+    public override Boolean Equals(Object obj)
+    public override Int32 GetHashCode()
+    public override String ToString()
+    public void Deconstruct(out PhosphorName Name, out String Id, out IReadOnlyList<String> Tags, out IReadOnlyList<String> Categories, out IReadOnlyList<String> Aliases)
+
+enum ShellIcons.Phosphor.Maui.PhosphorName
+    Heart = 920649859
+    None = 0
+
+abstract class ShellIcons.Phosphor.Maui.PhosphorView : ContentView
+    public Color Color { get; set; }
+    public Double Size { get; set; }
+    public PhosphorName IconName { get; }
+    public PhosphorWeight Weight { get; set; }
+    public String Title { get; set; }
+    public static BindableProperty ColorProperty
+    public static BindableProperty SizeProperty
+    public static BindableProperty TitleProperty
+    public static BindableProperty WeightProperty
+
+enum ShellIcons.Phosphor.Maui.PhosphorWeight
+    Bold = 3
+    Duotone = 5
+    Fill = 4
+    Light = 2
+    Regular = 0
+    Thin = 1
+

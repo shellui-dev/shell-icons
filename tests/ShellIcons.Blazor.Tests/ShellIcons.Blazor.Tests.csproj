@@ -27,4 +27,8 @@
     <ProjectReference Include="..\..\src\ShellIcons.Phosphor.Blazor\ShellIcons.Phosphor.Blazor.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../PublicApi/PublicApiText.cs" Link="PublicApiText.cs" />
+  </ItemGroup>
+
 </Project>

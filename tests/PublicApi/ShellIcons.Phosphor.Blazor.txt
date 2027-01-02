@@ -1,0 +1,54 @@
+sealed class ShellIcons.Phosphor.PhHeart : PhosphorIconBase
+    protected override String IconName { get; }
+    public PhHeart()
+
+static class ShellIcons.Phosphor.PhIcon
+    public static RenderFragment Heart(PhosphorWeight? weight = null, String size = 24, String cssClass = null, String title = null, IReadOnlyDictionary<String, Object> additionalAttributes = null)
+
+static class ShellIcons.Phosphor.PhosphorCatalog
+    public static Boolean TryGet(String value, out PhosphorIconInfo info)
+    public static Boolean TryParse(String value, out String id)
+    public static IEnumerable<PhosphorIconInfo> Search(String query)
+    public static IReadOnlyList<PhosphorIconInfo> All { get; }
+    public static Int32 Count { get; }
+    public static PhosphorIconInfo Get(String value)
+
+sealed class ShellIcons.Phosphor.PhosphorDefaults : ComponentBase
+    [EditorRequired] [Parameter] public PhosphorWeight Weight { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    public PhosphorDefaults()
+
+sealed class ShellIcons.Phosphor.PhosphorIcon : PhosphorIconBase
+    [Parameter] public String Name { get; set; }
+    protected override String IconName { get; }
+    public PhosphorIcon()
+
+abstract class ShellIcons.Phosphor.PhosphorIconBase : SvgIcon
+    [Parameter] public PhosphorWeight Weight { get; set; }
+    protected PhosphorIconBase()
+    protected override void AddSvgAttributes(RenderTreeBuilder builder)
+    protected override void EmitChildren(RenderTreeBuilder builder, Int32 seq)
+    public override Task SetParametersAsync(ParameterView parameters)
+
+sealed class ShellIcons.Phosphor.PhosphorIconInfo
+    public Boolean Equals(PhosphorIconInfo other)
+    public IReadOnlyList<String> Aliases { get; init; }
+    public IReadOnlyList<String> Categories { get; init; }
+    public IReadOnlyList<String> Tags { get; init; }
+    public PhosphorIconInfo(String Id, String Name, IReadOnlyList<String> Tags, IReadOnlyList<String> Categories, IReadOnlyList<String> Aliases)
+    public String Id { get; init; }
+    public String Name { get; init; }
+    public override Boolean Equals(Object obj)
+    public override Int32 GetHashCode()
+    public override String ToString()
+    public void Deconstruct(out String Id, out String Name, out IReadOnlyList<String> Tags, out IReadOnlyList<String> Categories, out IReadOnlyList<String> Aliases)
+
+enum ShellIcons.Phosphor.PhosphorWeight
+    Bold = 3
+    Duotone = 5
+    Fill = 4
+    Light = 2
+    Regular = 0
+    Thin = 1
+

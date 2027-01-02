@@ -4,6 +4,9 @@ using System.Text;
 
 namespace ShellIcons.Generator.Phosphor;
 
+// What an icon is looked up by: its id in Blazor, its PhosphorName in MAUI and Avalonia. Same as the Lucide catalogs.
+internal enum CatalogKeys { Id, Enum }
+
 // Parts every target shares: the weight enum and the catalog metadata.
 internal static class SharedEmitter
 {
@@ -50,8 +53,9 @@ internal static class SharedEmitter
 
     /* The metadata is one UTF-8 text parsed on first use. The Name column isn't stored: it's the id in
        PascalCase, which the parser does itself. */
-    public static string Catalog(string ns, PhosphorIcon[] icons)
+    public static string Catalog(string ns, PhosphorIcon[] icons, CatalogKeys keys)
     {
+        var xaml = keys == CatalogKeys.Enum;
         var text = string.Join("\n", icons.Select(i => i.Info));
         return Header + $$"""
             using System;
@@ -62,14 +66,20 @@ internal static class SharedEmitter
             namespace {{ns}};
 
             /// <summary>Metadata for one Phosphor icon.</summary>
-            /// <param name="Id">Kebab-case id: <c>arrow-right</c>.</param>
-            /// <param name="Name">The id in PascalCase: <c>ArrowRight</c> (typed icon: <c>PhArrowRight</c>).</param>
+            {{(xaml
+                ? """
+                  /// <param name="Name">The enum value: <c>ArrowRight</c> (typed icon: <c>PhArrowRight</c>).</param>
+                  /// <param name="Id">Kebab-case id: <c>arrow-right</c>.</param>
+                  """
+                : """
+                  /// <param name="Id">Kebab-case id: <c>arrow-right</c>.</param>
+                  /// <param name="Name">The id in PascalCase: <c>ArrowRight</c> (typed icon: <c>PhArrowRight</c>).</param>
+                  """)}}
             /// <param name="Tags">Search keywords.</param>
             /// <param name="Categories">Phosphor categories.</param>
             /// <param name="Aliases">Former ids, e.g. <c>activity</c> for <c>pulse</c>.</param>
             public sealed record PhosphorIconInfo(
-                string Id,
-                string Name,
+                {{(xaml ? "PhosphorName Name,\n    string Id," : "string Id,\n    string Name,")}}
                 IReadOnlyList<string> Tags,
                 IReadOnlyList<string> Categories,
                 IReadOnlyList<string> Aliases);
@@ -89,17 +99,7 @@ internal static class SharedEmitter
                 /// <summary>Every icon, ordered by id.</summary>
                 public static IReadOnlyList<PhosphorIconInfo> All => AllLazy.Value;
 
-                /// <summary>Finds an icon by id (<c>arrow-right</c>), name (<c>ArrowRight</c>) or former id, in any case.</summary>
-                public static bool TryGet(string? value, [NotNullWhen(true)] out PhosphorIconInfo? info)
-                {
-                    info = null;
-                    return !string.IsNullOrWhiteSpace(value) && Lookup.Value.TryGetValue(value.Trim(), out info);
-                }
-
-                /// <summary>Like <see cref="TryGet"/>, but throws for an unknown icon.</summary>
-                /// <exception cref="ArgumentException"><paramref name="value"/> isn't a Phosphor icon.</exception>
-                public static PhosphorIconInfo Get(string value) =>
-                    TryGet(value, out var info) ? info : throw new ArgumentException($"'{value}' is not a Phosphor icon.", nameof(value));
+            {{(xaml ? LookupByName : LookupById)}}
 
                 /// <summary>Icons whose id, former id, tag or category contains <paramref name="query"/> (case-insensitive). The exact id first, then other id matches.</summary>
                 public static IEnumerable<PhosphorIconInfo> Search(string? query)
@@ -125,7 +125,7 @@ internal static class SharedEmitter
                     foreach (var info in All)
                     {
                         lookup.TryAdd(info.Id, info);
-                        lookup.TryAdd(info.Name, info);
+                        lookup.TryAdd(info.Name{{(xaml ? ".ToString()" : "")}}, info);
                     }
                     // After every current name, so a former id never hides an icon.
                     foreach (var info in All)
@@ -140,7 +140,7 @@ internal static class SharedEmitter
                     for (var i = 0; i < lines.Length; i++)
                     {
                         var f = lines[i].Split('\t');
-                        result[i] = new PhosphorIconInfo(f[0], Pascal(f[0]), List(f[3]), List(f[2]), List(f[1]));
+                        result[i] = new PhosphorIconInfo({{(xaml ? "Enum.Parse<PhosphorName>(Pascal(f[0])), f[0]" : "f[0], Pascal(f[0])")}}, List(f[3]), List(f[2]), List(f[1]));
                     }
                     return result;
                 }
@@ -156,4 +156,43 @@ internal static class SharedEmitter
 
             """;
     }
+
+    private const string LookupById = """
+            /// <summary>Turns an id (<c>arrow-right</c>), a name (<c>ArrowRight</c>) or a former id into the icon's current id. Any case.</summary>
+            public static bool TryParse(string? value, out string id)
+            {
+                id = TryGet(value, out var info) ? info.Id : string.Empty;
+                return info is not null;
+            }
+
+            /// <summary>Like <see cref="TryParse"/>, returning the icon's metadata.</summary>
+            public static bool TryGet(string? value, [NotNullWhen(true)] out PhosphorIconInfo? info)
+            {
+                info = null;
+                return !string.IsNullOrWhiteSpace(value) && Lookup.Value.TryGetValue(value.Trim(), out info);
+            }
+
+            /// <summary>Metadata for an id, name or former id.</summary>
+            /// <exception cref="ArgumentException"><paramref name="value"/> isn't a Phosphor icon.</exception>
+            public static PhosphorIconInfo Get(string value) =>
+                TryGet(value, out var info) ? info : throw new ArgumentException($"'{value}' is not a Phosphor icon.", nameof(value));
+        """;
+
+    private const string LookupByName = """
+            private static readonly Lazy<Dictionary<PhosphorName, PhosphorIconInfo>> ByName = new(() => All.ToDictionary(i => i.Name));
+
+            /// <summary>Resolves an id (<c>arrow-right</c>), a name (<c>ArrowRight</c>) or a former id. Any case.</summary>
+            public static bool TryParse(string? value, out PhosphorName name)
+            {
+                name = PhosphorName.None;
+                if (string.IsNullOrWhiteSpace(value) || !Lookup.Value.TryGetValue(value.Trim(), out var info)) return false;
+                name = info.Name;
+                return true;
+            }
+
+            /// <summary>Metadata for <paramref name="name"/>.</summary>
+            /// <exception cref="ArgumentOutOfRangeException"><paramref name="name"/> is <see cref="PhosphorName.None"/> or undefined.</exception>
+            public static PhosphorIconInfo Get(PhosphorName name) =>
+                ByName.Value.TryGetValue(name, out var info) ? info : throw new ArgumentOutOfRangeException(nameof(name), name, "Not a Phosphor icon.");
+        """;
 }

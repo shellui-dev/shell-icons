@@ -87,6 +87,9 @@ public class IconCatalogTests
     }
 
     [Fact]
+    public void Search_PutsTheExactIdFirst() => Assert.Equal("heart", IconCatalog.Search("heart").First().Id);
+
+    [Fact]
     public void Search_FindsIconsByTag()
     {
         Assert.Contains(IconCatalog.Search("done"), i => i.Id == "circle-check");

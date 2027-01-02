@@ -7,7 +7,7 @@ namespace ShellIcons.Maui;
 /// Base control for every icon: one native <see cref="Path"/> on Lucide's 24×24 grid, plus a
 /// second filled path only for icons with <c>fill="currentColor"</c> shapes.
 /// </summary>
-public class IconView : ContentView
+public abstract class IconView : ContentView
 {
     private const double GridUnits = 24;
 
@@ -40,7 +40,7 @@ public class IconView : ContentView
     private string? _fillData;
 
     /// <summary>Creates an empty icon; call <see cref="SetData"/> to give it a shape.</summary>
-    protected IconView()
+    private protected IconView()
     {
         _stroke = CreatePath();
         Content = _stroke;
@@ -56,7 +56,7 @@ public class IconView : ContentView
     }
 
     /// <summary>Creates an icon with fixed path data (used by the generated typed controls).</summary>
-    protected IconView(IconName iconName, string strokeData, string? fillData) : this()
+    private protected IconView(IconName iconName, string strokeData, string? fillData) : this()
     {
         SetData(iconName, strokeData, fillData);
     }
@@ -104,7 +104,7 @@ public class IconView : ContentView
         AbsoluteStroke ? StrokeThickness : StrokeThickness * (Size / GridUnits);
 
     /// <summary>Replaces the drawn shapes.</summary>
-    protected void SetData(IconName iconName, string strokeData, string? fillData)
+    private protected void SetData(IconName iconName, string strokeData, string? fillData)
     {
         IconName = iconName;
         _strokeData = strokeData;

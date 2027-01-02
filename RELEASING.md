@@ -89,6 +89,8 @@ Merge it to `main`.
 
 **Breaking changes.** Packing compares each package's public API with the last release (`PackageValidationBaselineVersion` in `Directory.Build.props`) and fails with `CP0002` and similar errors when something public was removed or changed. If the break is intended (before 1.0, or for a major version), list it in the CHANGELOG and record it by packing the affected project with `-p:ApiCompatGenerateSuppressionFile=true`. That writes `CompatibilitySuppressions.xml` next to the `.csproj`; commit it with the change.
 
+**New API.** `tests/PublicApi/*.txt` lists the public API of every package, without the icons themselves. The tests fail when it changes, so nothing becomes public by accident. To accept a change, run the tests with the environment variable `UPDATE_PUBLIC_API=1` and commit the new text.
+
 ### 3. Sanity check locally (optional)
 
 ```bash

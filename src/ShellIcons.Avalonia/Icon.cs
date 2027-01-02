@@ -6,7 +6,7 @@ namespace ShellIcons.Avalonia;
 /// Renders any icon by <see cref="IconName"/>, so an icon can be a property value or binding.
 /// Keeps the whole catalog; typed controls (<c>&lt;icons:Search /&gt;</c>) trim better.
 /// </summary>
-public class Icon : IconView
+public sealed class Icon : IconView
 {
     /// <summary>The icon to show. <see cref="IconName.None"/> renders nothing.</summary>
     /// <remarks>Called <c>Kind</c> because Avalonia's <c>Name</c> is already the element name.</remarks>

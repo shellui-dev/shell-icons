@@ -28,4 +28,8 @@
     <ProjectReference Include="..\..\src\ShellIcons.Phosphor.Maui\ShellIcons.Phosphor.Maui.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../PublicApi/PublicApiText.cs" Link="PublicApiText.cs" />
+  </ItemGroup>
+
 </Project>

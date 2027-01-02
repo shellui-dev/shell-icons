@@ -34,7 +34,7 @@ public class PhosphorTests
         PhosphorView.SetWeight(canvas, weight);
         for (var i = 0; i < lines.Length; i++)
         {
-            var icon = new PhosphorIcon { Kind = Enum.Parse<PhosphorName>(PhosphorCatalog.Get(lines[i][0]).Name), Size = Cell, Foreground = Brushes.Black };
+            var icon = new PhosphorIcon { Kind = Enum.Parse<PhosphorName>(lines[i][0].Replace("-", ""), ignoreCase: true), Size = Cell, Foreground = Brushes.Black };
             Canvas.SetLeft(icon, i % Columns * Cell);
             Canvas.SetTop(icon, i / Columns * Cell);
             canvas.Children.Add(icon);

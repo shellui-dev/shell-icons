@@ -26,5 +26,5 @@ public sealed class PhosphorIcon : PhosphorView
     }
 
     /// <inheritdoc/>
-    protected override ReadOnlySpan<byte> GetData(PhosphorWeight weight) => PhosphorData.Get(IconName, weight);
+    private protected override ReadOnlySpan<byte> GetData(PhosphorWeight weight) => PhosphorData.Get(IconName, weight);
 }

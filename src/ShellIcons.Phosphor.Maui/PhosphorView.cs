@@ -77,7 +77,7 @@ public abstract class PhosphorView : ContentView
     }
 
     /// <summary>The icon's paths in a weight, as UTF-8: one per line, <c>~</c> before a duotone tint.</summary>
-    protected abstract ReadOnlySpan<byte> GetData(PhosphorWeight weight);
+    private protected abstract ReadOnlySpan<byte> GetData(PhosphorWeight weight);
 
     private protected void Draw()
     {
