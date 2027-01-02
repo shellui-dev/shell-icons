@@ -143,6 +143,9 @@ public class CatalogTests
     }
 
     [Fact]
+    public void Search_PutsTheExactIdFirst() => Assert.Equal(IconName.Heart, IconCatalog.Search("heart").First().Name);
+
+    [Fact]
     public void KnownIcon_ChevronRight_ExactPath()
     {
         Assert.Equal(("M 9 18 L 15 12 L 9 6", (string?)null), IconData.Get(IconName.ChevronRight));

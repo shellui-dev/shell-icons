@@ -100,7 +100,7 @@ internal static class BlazorCatalogEmitter
                 public static IconInfo Get(string value) =>
                     TryGet(value, out var info) ? info : throw new ArgumentException($"'{value}' is not an icon in the catalog.", nameof(value));
 
-                /// <summary>Icons whose id, alias, tag or category contains <paramref name="query"/> (case-insensitive). Id matches first.</summary>
+                /// <summary>Icons whose id, alias, tag or category contains <paramref name="query"/> (case-insensitive). The exact id first, then other id matches.</summary>
                 public static IEnumerable<IconInfo> Search(string? query)
                 {
                     if (string.IsNullOrWhiteSpace(query)) return All;
@@ -147,10 +147,11 @@ internal static class BlazorCatalogEmitter
 
                 private static int Rank(IconInfo info, string q)
                 {
-                    if (info.Id.Contains(q, StringComparison.OrdinalIgnoreCase)) return 0;
-                    if (info.Aliases.Any(a => a.Contains(q, StringComparison.OrdinalIgnoreCase))) return 1;
-                    if (info.Tags.Any(t => t.Contains(q, StringComparison.OrdinalIgnoreCase))) return 2;
-                    if (info.Categories.Any(c => c.Contains(q, StringComparison.OrdinalIgnoreCase))) return 3;
+                    if (info.Id.Equals(q, StringComparison.OrdinalIgnoreCase)) return 0;
+                    if (info.Id.Contains(q, StringComparison.OrdinalIgnoreCase)) return 1;
+                    if (info.Aliases.Any(a => a.Contains(q, StringComparison.OrdinalIgnoreCase))) return 2;
+                    if (info.Tags.Any(t => t.Contains(q, StringComparison.OrdinalIgnoreCase))) return 3;
+                    if (info.Categories.Any(c => c.Contains(q, StringComparison.OrdinalIgnoreCase))) return 4;
                     return -1;
                 }
 
