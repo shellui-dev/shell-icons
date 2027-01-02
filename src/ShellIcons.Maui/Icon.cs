@@ -4,7 +4,7 @@ namespace ShellIcons.Maui;
 /// Renders any icon by <see cref="IconName"/>, so an icon can be a property value or binding.
 /// Keeps the whole catalog; typed controls (<c>&lt;icons:Search /&gt;</c>) trim better.
 /// </summary>
-public class Icon : IconView
+public sealed class Icon : IconView
 {
     /// <summary>The icon to show. <see cref="IconName.None"/> renders nothing.</summary>
     public static readonly BindableProperty NameProperty = BindableProperty.Create(
