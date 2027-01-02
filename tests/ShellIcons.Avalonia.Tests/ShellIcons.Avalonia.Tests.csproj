@@ -29,4 +29,8 @@
     <ProjectReference Include="..\..\src\ShellIcons.Phosphor.Avalonia\ShellIcons.Phosphor.Avalonia.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../PublicApi/PublicApiText.cs" Link="PublicApiText.cs" />
+  </ItemGroup>
+
 </Project>

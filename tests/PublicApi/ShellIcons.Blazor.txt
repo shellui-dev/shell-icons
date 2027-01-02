@@ -1,0 +1,72 @@
+sealed class ShellIcons.HeartIcon : IconCore
+    protected override String IconName { get; }
+    protected override void EmitChildren(RenderTreeBuilder builder, Int32 seq)
+    public HeartIcon()
+
+static class ShellIcons.Icon
+    public static RenderFragment Heart(String size = 24, Double strokeWidth = 2, Boolean absoluteStroke = False, String cssClass = null, String title = null, IReadOnlyDictionary<String, Object> additionalAttributes = null)
+
+static class ShellIcons.IconCatalog
+    public static Boolean TryGet(String value, out IconInfo info)
+    public static Boolean TryParse(String value, out String id)
+    public static IEnumerable<IconInfo> Search(String query)
+    public static IReadOnlyList<IconInfo> All { get; }
+    public static IconInfo Get(String value)
+    public static Int32 Count { get; }
+    public static String ToJson()
+
+abstract class ShellIcons.IconCore : SvgIcon
+    [Parameter] public Boolean AbsoluteStroke { get; set; }
+    [Parameter] public Double StrokeWidth { get; set; }
+    protected IconCore()
+    protected override void AddSvgAttributes(RenderTreeBuilder builder)
+    public override Task SetParametersAsync(ParameterView parameters)
+
+sealed class ShellIcons.IconDefaults : ComponentBase
+    [Parameter] public Boolean? AbsoluteStroke { get; set; }
+    [Parameter] public Double? StrokeWidth { get; set; }
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    [Parameter] public String Class { get; set; }
+    [Parameter] public String Size { get; set; }
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    public IconDefaults()
+
+sealed class ShellIcons.IconInfo
+    public Boolean Equals(IconInfo other)
+    public Boolean IsRetired { get; init; }
+    public IReadOnlyList<String> Aliases { get; init; }
+    public IReadOnlyList<String> Categories { get; init; }
+    public IReadOnlyList<String> Tags { get; init; }
+    public IconInfo(String Id, String Name, String Source, IReadOnlyList<String> Tags, IReadOnlyList<String> Categories, IReadOnlyList<String> Aliases)
+    public String Id { get; init; }
+    public String Name { get; init; }
+    public String Source { get; init; }
+    public override Boolean Equals(Object obj)
+    public override Int32 GetHashCode()
+    public override String ToString()
+    public void Deconstruct(out String Id, out String Name, out String Source, out IReadOnlyList<String> Tags, out IReadOnlyList<String> Categories, out IReadOnlyList<String> Aliases)
+
+sealed class ShellIcons.Icons.Heart : IconCore
+    protected override String IconName { get; }
+    protected override void EmitChildren(RenderTreeBuilder builder, Int32 seq)
+    public Heart()
+
+sealed class ShellIcons.ShellIcon : IconCore
+    [Parameter] public String Name { get; set; }
+    protected override String IconName { get; }
+    protected override void EmitChildren(RenderTreeBuilder builder, Int32 seq)
+    public ShellIcon()
+    public static IReadOnlyCollection<String> Names { get; }
+
+abstract class ShellIcons.SvgIcon : ComponentBase
+    [Parameter] public IReadOnlyDictionary<String, Object> AdditionalAttributes { get; set; }
+    [Parameter] public String Class { get; set; }
+    [Parameter] public String Size { get; set; }
+    [Parameter] public String Title { get; set; }
+    protected SvgIcon()
+    protected abstract String IconName { get; }
+    protected abstract void AddSvgAttributes(RenderTreeBuilder builder)
+    protected abstract void EmitChildren(RenderTreeBuilder builder, Int32 seq)
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    public override Task SetParametersAsync(ParameterView parameters)
+
